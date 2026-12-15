@@ -1331,6 +1331,18 @@ body[data-screen='klur-wrong'] {
   gap: 14px;
 }
 
+.kort-done {
+  display: grid;
+  grid-template-areas: 'name' 'bar' 'info';
+  row-gap: 4px;
+  padding: 10px 14px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--cat);
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: left;
+}
+
 .kort-paus .btn.big,
 .kort-klart .btn.big {
   min-height: 60px;

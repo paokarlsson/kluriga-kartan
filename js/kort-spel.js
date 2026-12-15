@@ -135,18 +135,29 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
     if (!revealed) paintInput(geo, app, q, run.input);
   }
 
+  // Vad passet gällde: ett kort per ämne man har svarat på, med rätt och fel.
   function summaryHtml() {
     const now = Date.now();
     const on = topics();
     let known = 0;
     let total = 0;
+    const rows = [];
     for (const t of TOPICS) {
-      if (!on.has(t.id)) continue;
       const s = topicStats(getDeck(), save.cards, t.id, now);
-      known += s.known;
-      total += s.total;
+      if (on.has(t.id)) {
+        known += s.known;
+        total += s.total;
+      }
+      const done = session.byTopic[t.id];
+      if (!done) continue;
+      rows.push(`<div class="kort-done" style="--cat:${t.color}">
+          <span class="kort-tname">${esc(t.title)}</span>
+          <span class="kort-bar" aria-hidden="true"><i style="width:${Math.round((100 * s.known) / s.total)}%"></i></span>
+          <span class="kort-tinfo">${done.right} rätt · ${done.wrong} fel · ${s.known} av ${s.total} kan du</span>
+        </div>`);
     }
     return `<p class="lead">${session.right} rätt och ${session.wrong} fel.</p>
+      ${rows.length ? `<div class="kort-topics kort-trained" role="group" aria-label="Det här tränade du på">${rows.join('')}</div>` : ''}
       <p class="hint">Du kan ${known} av ${total} kort.</p>`;
   }
 
@@ -210,6 +221,9 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
     const after = grade(before, right, now, session, run.early);
     save.cards[run.card.id] = after;
     persist();
+    const done = (session.byTopic[run.card.topic] ??= { right: 0, wrong: 0 });
+    if (right) done.right++;
+    else done.wrong++;
     run.phase = 'reveal';
     run.right = right;
     run.given = given;

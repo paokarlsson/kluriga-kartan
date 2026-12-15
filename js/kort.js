@@ -230,7 +230,7 @@ const DAY = 864e5;
 // man pluggade på kvällen.
 const EARLY = 8 * 3600e3;
 
-export const newSession = (topics) => ({ topics: new Set(topics), turn: 0, wait: new Map(), recent: [], current: null, right: 0, wrong: 0, extra: false });
+export const newSession = (topics) => ({ topics: new Set(topics), turn: 0, wait: new Map(), recent: [], current: null, right: 0, wrong: 0, byTopic: {}, extra: false });
 
 // Kortet visas nu.
 export function present(session, card) {
