@@ -280,6 +280,7 @@ export function createTyck({ app, startConfetti, setScreen, toHub }) {
     }[how];
     app.innerHTML = `
       <section class="screen center tyck-thanks">
+        <button type="button" class="back corner" data-act="hub">‹ Tillbaka</button>
         <canvas class="confetti"></canvas>
         ${how === 'manual' ? '' : icon.trophy(140)}
         <p class="klur-big">Tack${name ? ` ${name}` : ''}!</p>
