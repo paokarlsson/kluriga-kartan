@@ -448,6 +448,28 @@ p {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+/* I hörnet på skärmar där innehållet är centrerat, så att knappen hamnar
+   högst upp som på de andra skärmarna. */
+.corner {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  z-index: 2;
+}
+
+.back.corner {
+  left: 16px;
+}
+
+.topbar.corner {
+  right: 16px;
+  width: auto;
+}
+
+/* Plats för knappen, så att inget av innehållet hamnar under den. */
+.screen:has(> .corner) {
+  padding-top: calc(max(16px, env(safe-area-inset-top)) + 60px);
+}
+
 .count {
   font: inherit;
   font-family: var(--display);

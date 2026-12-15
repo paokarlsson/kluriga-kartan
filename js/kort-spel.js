@@ -153,6 +153,7 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
   function renderPaus() {
     app.innerHTML = `
       <section class="screen center kort-paus">
+        <button type="button" class="back corner" data-act="k-start">‹ Pluggkort</button>
         ${stackIcon(110)}
         <p class="klur-big">Bra kämpat!</p>
         ${summaryHtml()}
@@ -166,6 +167,7 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
     const due = nextDue(getDeck(), save.cards, topics(), Date.now());
     app.innerHTML = `
       <section class="screen center kort-klart">
+        <button type="button" class="back corner" data-act="k-start">‹ Pluggkort</button>
         <canvas class="confetti"></canvas>
         ${icon.trophy(110)}
         <p class="klur-big">Allt pluggat!</p>

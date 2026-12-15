@@ -81,6 +81,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
   let inputFor = null;
   let freezing = false; // pausen mellan att bomben smäller och att smällen visas
   let guardUntil = 0;
+  let menu = false; // menyn är öppen mellan rundorna, där spelet inte kan pausas
   let savedAt = 0;
   let raf = 0;
 
@@ -103,6 +104,13 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
     return `<button type="button" class="cat ${extra} ${on ? 'on' : ''}" style="--cat:${t.color}"
       data-cat="${id}" aria-pressed="${on}">${esc(t.soft ?? t.title)}</button>`;
   };
+
+  // Knappen i hörnet på skärmarna mellan kluringarna. Där finns ingen timer
+  // som tickar, så den öppnar bara menyn med Fortsätt och Avsluta match.
+  const cornerMenu = (label = 'Meny') => `
+      <header class="topbar corner">
+        <button type="button" class="pause" aria-label="${label}">${icon.pause()}</button>
+      </header>`;
 
   function topBar() {
     const p = game.player();
@@ -230,6 +238,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
     if (g.phase === 'intro') {
       html = `
         <section class="screen center intro">
+          ${cornerMenu()}
           <p class="chip">Runda ${g.round + 1}</p>
           <div class="bomb-idle">${icon.bomb(150)}</div>
           <p class="sticker lead"><strong>${esc(holder.alias)}</strong> börjar</p>
@@ -240,6 +249,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
     } else if (g.phase === 'handover') {
       html = `
         <section class="screen center handover">
+          ${cornerMenu('Pausa')}
           <p class="chip">Skicka till</p>
           <p class="sticker giant">${esc(holder.alias)}</p>
           <button type="button" class="btn big ready">Jag är ${esc(holder.alias)}, visa kluringen!</button>
@@ -278,6 +288,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
       const chooser = g.player(g.chooser);
       html = `
         <section class="screen center exploded">
+          ${cornerMenu()}
           <div class="boom">${icon.burst()}<span>PANG!</span></div>
           <div class="sticker loser">
             <p class="loser-name">${esc(loser.alias)}</p>
@@ -291,6 +302,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
       const w = g.player(g.winner);
       html = `
         <section class="screen center over">
+          <button type="button" class="back corner">‹ Kluriga kartan</button>
           <canvas class="confetti"></canvas>
           <p class="chip">Vinnare</p>
           <div class="trophy">${icon.trophy(150)}</div>
@@ -300,7 +312,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
         </section>`;
     }
 
-    if (g.paused) {
+    if (g.paused || menu) {
       html += `
         <div class="overlay">
           <div class="dialog">
@@ -423,11 +435,16 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
       pickCategory(t.dataset.cat);
       return;
     } else if (t.classList.contains('pause')) {
-      g.pause();
+      pause();
     } else if (t.classList.contains('resume')) {
+      menu = false;
       g.resume();
     } else if (t.classList.contains('quit') || t.classList.contains('edit')) {
       endMatch();
+      return;
+    } else if (t.classList.contains('back')) {
+      endMatch();
+      toHub();
       return;
     } else if (t.classList.contains('go')) {
       if (g.round > 0) g.chooseCategories(pendingCategories);
@@ -516,10 +533,18 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
     window.scrollTo(0, 0);
   }
 
+  // Under rundan stannar timern. Mellan rundorna finns ingen timer att stoppa,
+  // så där visas bara menyn.
+  function pause() {
+    if (game.phase === 'question' || game.phase === 'handover') game.pause();
+    else menu = true;
+  }
+
   // Tillbaka till startskärmen, med spelarna kvar.
   function endMatch() {
     audio.endMatch();
     game = null;
+    menu = false;
     input = inputFor = null;
     freezing = false;
     document.body.classList.remove('frozen');
@@ -592,11 +617,16 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
       startLoop();
       return true;
     },
-    // Bakåt ska inte avsluta matchen av misstag: pausa i stället. Från
-    // startskärmen går bakåt till menyn (false).
+    // Bakåt ska inte avsluta matchen av misstag: pausa eller visa menyn i
+    // stället. Från vinnaren och startskärmen går bakåt till menyn (false).
     back() {
       if (!game) return false;
-      game.pause();
+      if (game.phase === 'over') {
+        endMatch();
+        return false;
+      }
+      if (freezing) return true; // smällen är på väg, låt den synas först
+      pause();
       render();
       return true;
     },
