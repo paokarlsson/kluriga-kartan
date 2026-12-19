@@ -13,6 +13,23 @@ Spelet är en installerbar webbapp utan konton eller server, och fungerar helt
 offline när det har öppnats en gång. Det ligger på
 <https://paokarlsson.github.io/svea/>.
 
+## Länder
+
+Flaggorna i menyn väljer vilket land som är spelbräde. Valet sparas på
+telefonen. Allt är på svenska oavsett land.
+
+- **Sverige**: 25 landskap, 14 älvar, 9 sjöar och 72 orter.
+- **USA**: 50 delstater, 12 floder, 8 sjöar och 82 städer, med
+  Census-regionerna Nordöstra USA, Mellanvästern, Södra USA och Västra USA i
+  stället för landsdelar. Alaska och Hawaii ligger i egna rutor och är med i
+  ordlekar och pluggkort men inte där man trycker på en del av kartan.
+- **Italien**: 20 regioner, 12 floder, 7 sjöar och 73 städer, i landsdelarna
+  Norditalien, Mellersta Italien och Syditalien (med Sicilien och Sardinien).
+
+Alla 18 sorter och Pluggkort finns för varje land. Sorterna som handlar om
+kartan byter namn efter landet (Sjöar och floder, Regioner, Städer). Pluggkort
+och en pågående match sparas för sig per land.
+
 ## Passa kartan
 
 Mobilen är en bomb med dold timer. Lös kluringen och skicka mobilen till den
@@ -196,7 +213,11 @@ versionen i `sw.js`. Båda ska checkas in. CI kontrollerar att de är aktuella.
 - `js/klur.js`: menyn
 - `js/klur-view.js`: det spelen ritar kluringar med (uppgift, svarsdel, facit)
 - `js/klur-puzzles.js`: bygger kluringarna och rättar svaren, utan DOM
-- `js/klur-data.js`: sorterna, orterna och de handskrivna kluringarna
+- `js/klur-data.js`: sorterna, orterna och de handskrivna kluringarna, och
+  `SVERIGE`, landsobjektet med ord, landsdelar och regler för Sverige
+- `js/usa-data.js`: landsobjektet `USA` med de handskrivna kluringarna om USA
+- `js/italien-data.js`: landsobjektet `ITALIEN` med de handskrivna kluringarna om Italien
+- `js/lander.js`: listan med länder, det sparade valet och flaggorna
 - `js/klur-map.js`: kartgeometri, träfftest och kartritning, utan DOM
 - `js/kort.js`: pluggkorten och schemat för när de kommer igen, utan DOM
 - `js/kort-spel.js`: skärmarna i Pluggkort
@@ -206,6 +227,11 @@ versionen i `sw.js`. Båda ska checkas in. CI kontrollerar att de är aktuella.
 - `sw.js`: service worker för offline-läge
 - `data/sverige.json`: landskap, älvar och sjöar som förenklade former i
   SWEREF 99 TM, där en enhet är en kilometer
+- `data/usa.json`: delstater, floder, sjöar, städer och grannländer i Albers
+  USA-projektion. Görs om med `scripts/usa-karta.mjs` (instruktioner i filen)
+- `data/italien.json`: regioner, floder, sjöar, städer och grannländer i en
+  ytriktig projektion där en enhet är ungefär en kilometer. Görs om med
+  `scripts/italien-karta.mjs`. Båda generatorerna delar `scripts/karta-verktyg.mjs`
 
 ## Publicering
 
@@ -229,6 +255,10 @@ vid push till `main`. Det kräver att **Settings → Pages → Source** står p�
 - Kartan: landskap, älvar och sjöar från
   [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-bidragsgivare,
   ODbL. Rikets kontur från Natural Earth (public domain).
+- USA-kartan: delstater från US Census Bureau (via us-atlas, public domain),
+  floder, sjöar och grannländer från Natural Earth (public domain).
+- Italienkartan: regioner, floder, sjöar och grannländer från Natural Earth
+  (public domain).
 - Typsnitt: [Lilita One](https://fonts.google.com/specimen/Lilita+One) och
   [Nunito](https://fonts.google.com/specimen/Nunito), SIL Open Font License
   (`fonts/OFL-*.txt`). Ligger lokalt så att de fungerar offline.

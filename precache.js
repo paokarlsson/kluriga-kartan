@@ -1,8 +1,10 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = 'f40a1217521f';
+self.PRECACHE_VERSION = 'a197ea19aea7';
 self.PRECACHE_FILES = [
   "css/style.css",
+  "data/italien.json",
   "data/sverige.json",
+  "data/usa.json",
   "fonts/lilita-one-latin.woff2",
   "fonts/nunito-latin.woff2",
   "icons/apple-touch-icon.png",
@@ -15,6 +17,7 @@ self.PRECACHE_FILES = [
   "js/game.js",
   "js/html.js",
   "js/icons.js",
+  "js/italien-data.js",
   "js/klur-data.js",
   "js/klur-map.js",
   "js/klur-puzzles.js",
@@ -22,12 +25,14 @@ self.PRECACHE_FILES = [
   "js/klur.js",
   "js/kort-spel.js",
   "js/kort.js",
+  "js/lander.js",
   "js/main.js",
   "js/order.js",
   "js/passa.js",
   "js/random.js",
   "js/tempo.js",
   "js/tyck.js",
+  "js/usa-data.js",
   "ljud/meny.mp3",
   "ljud/vinnare.mp3",
   "manifest.webmanifest"

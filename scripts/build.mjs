@@ -13,7 +13,7 @@ const files = [
   'manifest.webmanifest',
   'css/style.css',
   ...readdirSync(join(root, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`),
-  'data/sverige.json',
+  ...readdirSync(join(root, 'data')).filter((f) => f.endsWith('.json')).map((f) => `data/${f}`),
   ...readdirSync(join(root, 'icons')).map((f) => `icons/${f}`),
   ...readdirSync(join(root, 'ljud')).map((f) => `ljud/${f}`),
   ...readdirSync(join(root, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`),
