@@ -14,7 +14,12 @@ const TWIST_TEXT = {
   wobble: 'Jordbävning!',
 };
 
-export const typeMeta = (id) => TYPES.find((t) => t.id === id);
+// Sorten med landets titel, till exempel Regioner i stället för Landsdelar.
+export const typeMeta = (id, geo = null) => {
+  const t = TYPES.find((x) => x.id === id);
+  const own = geo?.country?.typeTitles?.[id];
+  return own ? { ...t, soft: undefined, ...own } : t;
+};
 
 const dots = (level) =>
   `<span class="klur-level" role="img" aria-label="Nivå ${level} av 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -69,7 +74,7 @@ function showHtml(geo, p, revealed, twist) {
 
 // Uppgiften: sorten, frågan och det man tittar på. chip: visa vilken sort det är.
 export function stageHtml(geo, p, { revealed = false, twist = null, chip = true } = {}) {
-  const t = typeMeta(p.type);
+  const t = typeMeta(p.type, geo);
   return `
     ${chip ? `<span class="cat-chip klur-chip" style="--cat:${t.color}">${esc(t.title)} ${dots(p.level)}</span>` : ''}
     ${twist && !revealed ? `<span class="klur-twist">${TWIST_TEXT[twist]}</span>` : ''}
@@ -174,7 +179,7 @@ export function paintInput(geo, root, p, input) {
     svg.querySelectorAll('.sel').forEach((el) => el.classList.remove('sel'));
     for (const id of input.sel) svg.querySelector(`[data-k="${geo.byId.get(id).key}"]`)?.classList.add('sel');
     lock.disabled = input.sel.length !== need;
-    const what = { landskap: 'landskap', lake: 'sjöar', river: 'älvar' }[a.pick];
+    const what = geo.country ? geo.country.words[a.pick].many : { landskap: 'landskap', lake: 'sjöar', river: 'älvar' }[a.pick];
     if (!lock.disabled) lock.textContent = 'Lås svar';
     else if (need === 1) lock.textContent = 'Tryck på kartan';
     else lock.textContent = input.sel.length ? `${input.sel.length} av ${need} valda` : `Välj ${need} ${what}`;

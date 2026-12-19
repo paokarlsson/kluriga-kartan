@@ -6,8 +6,8 @@
 // Själva frågan byggs på nytt varje gång kortet visas, så att de felaktiga
 // alternativen och deras ordning varierar.
 import { pick, shuffle } from './random.js';
-import { PART_NAMES } from './klur-data.js';
 import { inRings, partCrop } from './klur-map.js';
+import { lakeTapCrop } from './klur-puzzles.js';
 
 export const TOPICS = [
   { id: 'landskap', title: 'Landskap', color: 'var(--sun)' },
@@ -17,8 +17,10 @@ export const TOPICS = [
   { id: 'fakta', title: 'Fakta om Sverige', color: '#ffa94d' },
 ];
 
-const PARTS = ['G', 'S', 'N'];
-const partChoice = (part) => ({ kind: 'choice', options: PARTS.map((p) => PART_NAMES[p]), correct: PARTS.indexOf(part) });
+// Ämnena med landets egna titlar (Delstater, Regioner, Floder, Fakta om USA).
+export const topicsFor = (c) => TOPICS.map((t) => ({ ...t, title: c?.topicTitles?.[t.id] ?? t.title }));
+
+const partChoice = (c, part) => ({ kind: 'choice', options: c.parts.map((p) => c.partNames[p]), correct: c.parts.indexOf(part) });
 
 function choice(rng, correct, wrong) {
   const options = shuffle(rng, [correct, ...wrong]);
@@ -97,13 +99,12 @@ export function buildDeck(world) {
     add('alvar', 'namn', id);
     add('alvar', 'peka', id);
   }
-  for (const f of FACTS) add('fakta', 'fakta', f.id);
+  for (const f of world.c.facts ?? FACTS) add('fakta', 'fakta', f.id);
   return deck;
 }
 
 // ---------- Frågorna ----------
 
-const PART_FILL = { G: '#ffd23f', S: '#7fe3bd', N: '#c3adff' };
 const FLAT = { rivers: false, lakes: false };
 
 // Namnet på kartan. Ett landskap vars namn står utanför får ett streck dit.
@@ -117,12 +118,21 @@ function label(geo, id) {
 // Textstorlek i kartenheter som blir ungefär px bildpunkter på en karta som är h bildpunkter hög.
 const fontFor = (crop, h, px) => (px * crop[3]) / h;
 
-// Utsnittet där en älv eller sjö syns tydligt. Sjöarna i norr ligger glest,
-// så där visas hela Norrland, som när man trycker på dem i Passa kartan.
+// Utsnittet där en älv eller sjö syns tydligt, samma som när man trycker på
+// dem i Passa kartan. I Sverige visas hela Norrland för sjöarna i norr.
 function waterCrop(world, id) {
   const info = world.info.get(id);
-  if (info.kind === 'lake' && info.region !== world.regions[2]) return partCrop(world.geo, 'N');
+  if (info.kind === 'lake') return lakeTapCrop(world, id);
   return info.region.crop;
+}
+
+// Hela kartan, men bara landsdelen för de minsta landskapen (Rhode Island,
+// Delaware), som annars blir för små att se och trycka på.
+function landCrop(world, id) {
+  const geo = world.geo;
+  const [x0, y0, x1, y1] = geo.byId.get(id).box;
+  if (Math.max(x1 - x0, y1 - y0) >= Math.max(geo.view[2], geo.view[3]) * 0.035) return geo.view;
+  return partCrop(geo, geo.byId.get(id).part);
 }
 
 // Troliga felsvar: grannarna och de landskap som ligger närmast.
@@ -154,44 +164,45 @@ function nearWater(world, rng, id) {
 //   reveal    { map } facit på en karta, när man trycker på kartan
 export function makeQuestion(world, card, rng = Math.random) {
   const geo = world.geo;
+  const c = world.c;
   const id = card.item;
   if (card.kind === 'fakta') {
-    const f = FACTS.find((x) => x.id === id);
+    const f = (c.facts ?? FACTS).find((x) => x.id === id);
     const a = Array.isArray(f.a) ? pick(rng, f.a) : f.a;
     const w = f.part ? null : shuffle(rng, f.w).slice(0, 3);
     return {
       ask: f.q,
       show: null,
-      answer: f.part ? partChoice(f.part) : choice(rng, a, w),
-      solution: f.part ? PART_NAMES[f.part] : a,
+      answer: f.part ? partChoice(c, f.part) : choice(rng, a, w),
+      solution: f.part ? c.partNames[f.part] : a,
       explain: f.e,
     };
   }
   if (card.kind === 'del') {
     const part = geo.byId.get(id).part;
-    const parts = PARTS.map((p) => {
+    const parts = c.parts.map((p) => {
       const [x, y, w, h] = partCrop(geo, p);
-      return { text: PART_NAMES[p], at: [x + w / 2, y + h / 2], cls: 'part' };
+      return { text: c.partNames[p], at: [x + w / 2, y + h / 2], cls: 'part' };
     });
-    const fills = Object.fromEntries(geo.landskap.map((l) => [l.id, PART_FILL[l.part]]));
+    const fills = Object.fromEntries(geo.landskap.map((l) => [l.id, c.partFill[l.part]]));
     return {
-      ask: `I vilken landsdel ligger ${id}?`,
+      ask: `I ${c.words.part.which.toLocaleLowerCase('sv')} ligger ${id}?`,
       show: null,
-      answer: partChoice(part),
-      solution: PART_NAMES[part],
-      explain: `${id} ligger i ${PART_NAMES[part]}.`,
+      answer: partChoice(c, part),
+      solution: c.partNames[part],
+      explain: `${id} ligger i ${c.partNames[part]}.`,
       shown: { ...FLAT, fills, classes: { [id]: 'mark' }, labels: parts, fontSize: fontFor(geo.view, 360, 15) },
     };
   }
   const kind = card.topic === 'landskap' ? 'landskap' : card.topic === 'sjoar' ? 'lake' : 'river';
-  const crop = kind === 'landskap' ? geo.view : waterCrop(world, id);
+  const crop = kind === 'landskap' ? landCrop(world, id) : waterCrop(world, id);
   const base = kind === 'landskap' ? { ...FLAT, crop, plain: true } : { crop };
-  const what = { landskap: 'landskap', lake: 'sjö', river: 'älv' }[kind];
+  const word = c.words[kind];
   const here = kind === 'river' ? `Här rinner ${id}.` : `Här ligger ${id}.`;
   if (card.kind === 'namn') {
     const wrong = kind === 'landskap' ? nearLandskap(world, rng, id) : nearWater(world, rng, id);
     return {
-      ask: kind === 'landskap' ? 'Vilket landskap är markerat?' : `Vilken ${what} är markerad?`,
+      ask: `${word.which} är ${word.it === 'Vilket' ? 'markerat' : 'markerad'}?`,
       show: { ...base, plain: true, classes: { [id]: 'mark' } },
       answer: choice(rng, id, wrong),
       solution: id,
@@ -200,7 +211,7 @@ export function makeQuestion(world, card, rng = Math.random) {
     };
   }
   return {
-    ask: kind === 'landskap' ? `Var ligger ${id}? Tryck på kartan.` : kind === 'lake' ? `Var ligger ${id}? Tryck på sjön.` : `Var rinner ${id}? Tryck på älven.`,
+    ask: kind === 'landskap' ? `Var ligger ${id}? Tryck på kartan.` : kind === 'lake' ? `Var ligger ${id}? Tryck på sjön.` : `Var rinner ${id}? Tryck på ${word.the}.`,
     show: null,
     answer: { kind: 'map', pick: kind, target: id, map: base },
     solution: id,

@@ -1,8 +1,9 @@
 // Kartan i Kluriga kartan: tolkar kartdatans kompakta banor, räknar ut
 // träffytor och bygger SVG. Inget här rör DOM, så allt går att testa i Node.
 //
-// Kartan är i SWEREF 99 TM, 1 enhet = 1 km. Banorna i data/sverige.json har
-// formen "M x y l dx dy dx dy … z", med en absolut startpunkt per delbana.
+// Sverigekartan är i SWEREF 99 TM, 1 enhet = 1 km. USA-kartan är i Albers USA
+// med Alaska och Hawaii i egna rutor, 1 enhet ≈ 3,5 km. Banorna i data/*.json
+// har formen "M x y l dx dy dx dy … z", med en absolut startpunkt per delbana.
 
 const NUM = /-?(?:\d+\.?\d*|\.\d+)/g;
 
@@ -10,6 +11,7 @@ const NUM = /-?(?:\d+\.?\d*|\.\d+)/g;
 export const LAND_COLORS = ['#ffd23f', '#7fe3bd', '#c3adff', '#ff9a8c', '#fff1b8'];
 const SEA = '#d4f0ff';
 const WATER = '#3f9dea';
+const BACKDROP = { land: '#eceae0', sea: SEA, frame: 'none' };
 
 // "M x y l dx dy … z" → en lista av delbanor, var och en en lista av punkter.
 export function parsePath(d) {
@@ -91,8 +93,10 @@ export function areaOf(rings) {
   return rings.reduce((sum, r) => sum + (rings.some((o) => o !== r && inRings(r[0], [o])) ? -ring(r) : ring(r)), 0);
 }
 
-// Bygger ett uppslagsverk över kartans 48 saker. kind: 'landskap', 'river' eller 'lake'.
-export function buildGeo(data) {
+// Bygger ett uppslagsverk över kartans saker. kind: 'landskap', 'river' eller
+// 'lake'. Landskapen heter så i koden även när de är USA:s delstater.
+// country är landet kartan hör till (lander.js), som kluringarna hämtar sina ord från.
+export function buildGeo(data, country = null) {
   const items = [];
   const add = (kind, list, prefix) =>
     list.forEach((it, i) => {
@@ -107,7 +111,7 @@ export function buildGeo(data) {
         mid: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2],
       });
     });
-  add('landskap', data.landskap, 'l');
+  add('landskap', data.landskap ?? data.states, 'l');
   add('river', data.rivers, 'r');
   add('lake', data.lakes, 's');
   const byId = new Map(items.map((it) => [it.id, it]));
@@ -115,7 +119,9 @@ export function buildGeo(data) {
   const of = (kind) => items.filter((it) => it.kind === kind);
   return {
     view: data.view,
-    sweden: data.sweden,
+    country,
+    backdrop: data.backdrop ?? [],
+    cities: data.cities,
     items,
     byId,
     byKey,
@@ -136,11 +142,21 @@ export function cropFor(geo, ids, pad = 0.06) {
 }
 
 // Ett utsnitt per landsdel. De används när man ska trycka på kartan, så att
-// älvar och små landskap blir stora nog för ett finger.
+// älvar och små landskap blir stora nog för ett finger. Alaska och Hawaii
+// ligger i egna rutor (inset) och kommer inte med, för då blir utsnittet hela kartan.
 export function partCrop(geo, part) {
   return cropFor(
     geo,
-    geo.landskap.filter((l) => l.part === part).map((l) => l.id),
+    geo.landskap.filter((l) => l.part === part && !l.inset).map((l) => l.id),
+  );
+}
+
+// Utsnittet som rymmer allt utom rutorna med Alaska och Hawaii.
+export function mainCrop(geo) {
+  return cropFor(
+    geo,
+    geo.landskap.filter((l) => !l.inset).map((l) => l.id),
+    0.03,
   );
 }
 
@@ -210,6 +226,10 @@ export function mapSvg(geo, opt = {}) {
   let o = `<svg class="kmap ${opt.cls ?? ''}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
   o += `<g class="kmap-g"${transform ? ` transform="${transform}"` : ''}>`;
   o += `<rect class="sea" x="${r1(crop[0] - 2000)}" y="${r1(crop[1] - 2000)}" width="${r1(crop[2] + 4000)}" height="${r1(crop[3] + 4000)}" fill="${SEA}"/>`;
+  // Grannländerna och rutorna runt Alaska och Hawaii.
+  for (const b of geo.backdrop ?? []) {
+    o += `<path class="bd ${b.kind}" d="${b.d}" fill="${BACKDROP[b.kind]}"/>`;
+  }
   for (const l of geo.landskap) {
     const c = cls[l.id] ?? '';
     if (opt.hole === l.id) {

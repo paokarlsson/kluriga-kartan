@@ -5,19 +5,20 @@ import { HURRA, AJDA } from './klur-data.js';
 import { mapSvg } from './klur-map.js';
 import { isRight } from './klur-puzzles.js';
 import { answerHtml, verdictHtml, newInput, paintInput, answerClick } from './klur-view.js';
-import { TOPICS, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
+import { TOPICS, topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
 import { esc } from './html.js';
 import { pick } from './random.js';
 import { vibrate } from './audio.js';
 import * as icon from './icons.js';
 
+// Sparas per land: kluriga-kartan:kort för Sverige, kluriga-kartan:kort:usa för USA.
 const STORE = 'kluriga-kartan:kort';
 const ROUND = 20; // kort mellan pauserna
 const GUARD_MS = 450; // spärr så att ett dubbeltryck inte hoppar över facit
 
-function load() {
+function load(store) {
   try {
-    const s = JSON.parse(localStorage.getItem(STORE)) ?? {};
+    const s = JSON.parse(localStorage.getItem(store)) ?? {};
     const topics = (s.topics ?? []).filter((t) => TOPICS.some((x) => x.id === t));
     return { cards: s.cards ?? {}, topics: topics.length ? topics : TOPICS.map((t) => t.id) };
   } catch {
@@ -37,9 +38,11 @@ export const stackIcon = (size = 76) =>
 
 const shapeOf = (crop) => (crop[3] / crop[2] > 1.7 ? 'tallmap' : crop[3] / crop[2] > 1.25 ? 'highmap' : '');
 
-export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti, setScreen, toHub }) {
+export function createKort({ app, country, getGeo, getWorld, audio, flash, startConfetti, setScreen, toHub }) {
   const rng = Math.random;
-  const save = load();
+  const store = STORE + (country?.store ?? '');
+  const save = load(store);
+  const titled = topicsFor(country);
   let deck = null;
   let view = 'start'; // 'start' | 'play' | 'paus' | 'klart'
   let session = null;
@@ -47,7 +50,7 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
 
   const persist = () => {
     try {
-      localStorage.setItem(STORE, JSON.stringify(save));
+      localStorage.setItem(store, JSON.stringify(save));
     } catch {
       /* fullt eller avstängt: plugga vidare utan att spara */
     }
@@ -70,7 +73,7 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
     const on = topics();
     let due = 0;
     let fresh = 0;
-    const rows = TOPICS.map((t) => {
+    const rows = titled.map((t) => {
       const s = topicStats(getDeck(), save.cards, t.id, now);
       if (on.has(t.id)) {
         due += s.due;
@@ -107,7 +110,7 @@ export function createKort({ app, getGeo, getWorld, audio, flash, startConfetti,
   function renderPlay() {
     const { card, q, phase } = run;
     const geo = getGeo();
-    const t = TOPICS.find((x) => x.id === card.topic);
+    const t = titled.find((x) => x.id === card.topic);
     const revealed = phase === 'reveal';
     let given = '';
     if (revealed && !run.right && q.answer.kind === 'choice') given = `<p class="kort-given">Du svarade: ${esc(q.answer.options[run.given])}</p>`;

@@ -1,4 +1,4 @@
-// Det handskrivna innehållet i Kluriga kartan: sorterna, orterna, gåtor,
+// Det handskrivna innehållet i Kluriga kartan för Sverige: sorterna, orterna, gåtor,
 // ordmatte, gömda namn och mönster. Allt som går att räkna fram ur kartan görs i klur-puzzles.js.
 
 // Sorterna i den ordning de står på startskärmen i Passa kartan. soft är
@@ -109,42 +109,25 @@ export const CITIES = [
 ];
 
 // Gåtor och kluringar. q fråga, a rätt svar, w tre fel svar, e förklaring, l nivå 1–5.
-export const GATOR = [
-  { l: 1, q: 'Vilket landskap har ett HUS mitt i namnet?', a: 'Bohuslän', w: ['Halland', 'Uppland', 'Närke'], e: 'BoHUSlän. Huset står mitt i namnet.' },
-  { l: 1, q: 'I vilken sjö ska man alltid ha något på huvudet?', a: 'Hjälmaren', w: ['Vänern', 'Siljan', 'Mälaren'], e: 'HJÄLMaren. Hjälm på!' },
-  { l: 1, q: 'Vilken sjö har en kompis i namnet?', a: 'Vänern', w: ['Vättern', 'Hornavan', 'Storsjön'], e: 'VÄNern. En vän.' },
-  { l: 1, q: 'Vilket landskap är minst – inte på kartan, men i namnet?', a: 'Småland', w: ['Öland', 'Blekinge', 'Närke'], e: 'SMÅland. På kartan är det faktiskt ganska stort.' },
+// De här handlar inte om något land och finns med i alla versioner av spelet.
+export const GATOR_ALLA = [
   { l: 1, q: 'Vad har fyra ben men kan inte gå?', a: 'Ett bord', w: ['En häst', 'En myra', 'En kanin'], e: 'Bordet har fyra ben men står alltid still.' },
   { l: 1, q: 'Vad blir blötare ju mer det torkar?', a: 'En handduk', w: ['En öken', 'En hårtork', 'En kaktus'], e: 'Handduken torkar dig och blir själv blöt.' },
-  { l: 1, q: 'Vilken älv lyser i mörkret?', a: 'Ljusnan', w: ['Ljungan', 'Dalälven', 'Lule älv'], e: 'LJUSnan.' },
-  { l: 1, q: 'Vilken älv är alltid färdig?', a: 'Klarälven', w: ['Dalälven', 'Vindelälven', 'Göta älv'], e: 'KLARälven. Klar!' },
-  { l: 1, q: 'Vilken älv blåser det mest i, om man får tro namnet?', a: 'Vindelälven', w: ['Ume älv', 'Ljungan', 'Pite älv'], e: 'VINDelälven.' },
   { l: 1, q: 'Vad har tänder men kan inte bita?', a: 'En kam', w: ['En haj', 'En gädda', 'En hund'], e: 'Kammens tänder reder bara ut håret.' },
-  { l: 2, q: 'En tupp står precis på gränsen mellan Skåne och Blekinge och värper ett ägg. Var hamnar ägget?', a: 'Ingenstans', w: ['I Skåne', 'I Blekinge', 'Mitt på gränsen'], e: 'Tuppar värper inga ägg. Det gör hönor.' },
   { l: 2, q: 'Hur många av årets månader har 28 dagar?', a: 'Alla tolv', w: ['En', 'Två', 'Ingen'], e: 'Alla månader har minst 28 dagar.' },
   { l: 2, q: 'Vad väger mest: ett kilo fjädrar eller ett kilo sten?', a: 'De väger lika', w: ['Stenen', 'Fjädrarna', 'Det beror på vädret'], e: 'Ett kilo är ett kilo.' },
-  { l: 2, q: 'Vilket landskap ligger högst upp – inte på kartan, men i namnet?', a: 'Uppland', w: ['Lappland', 'Norrbotten', 'Jämtland'], e: 'UPPland.' },
-  { l: 2, q: 'Var ligger botten högst upp i Sverige?', a: 'Norrbotten', w: ['Västerbotten', 'Skåne', 'Vättern'], e: 'NorrBOTTEN ligger längst upp på kartan.' },
   { l: 2, q: 'Vad har ett öga men kan inte se?', a: 'En nål', w: ['En uggla', 'En fisk', 'En katt'], e: 'Nålsögat är hålet som tråden går igenom.' },
-  { l: 2, q: 'Vilket landskap blir kvar som LAND om första bokstaven ramlar av?', a: 'Öland', w: ['Halland', 'Gotland', 'Uppland'], e: 'ÖLAND utan Ö blir LAND.' },
-  { l: 2, q: 'Vilket landskap verkar ha mest pengar?', a: 'Gästrikland', w: ['Västmanland', 'Hälsingland', 'Medelpad'], e: 'GästRIKland.' },
   { l: 2, q: 'Du springer ett lopp och springer om den som ligger tvåa. Vilken plats har du då?', a: 'Tvåa', w: ['Etta', 'Trea', 'Fyra'], e: 'Du tar tvåans plats. Ettan är fortfarande före.' },
   { l: 2, q: 'Elsas mamma har tre barn. Två av dem heter Tripp och Trapp. Vad heter det tredje?', a: 'Elsa', w: ['Trull', 'Trapp', 'Tripp'], e: 'Det är ju Elsas mamma.' },
-  { l: 2, q: 'Vilken bokstav står precis i mitten av SVERIGE?', a: 'R', w: ['E', 'I', 'V'], e: 'S-V-E-R-I-G-E. Tre bokstäver på var sida om R.' },
   { l: 2, q: 'Vad blir större ju mer man tar bort?', a: 'Ett hål', w: ['En snöboll', 'En ballong', 'Ett berg'], e: 'Ju mer du gräver bort, desto större hål.' },
   { l: 2, q: 'Jag har städer men inga hus, skogar men inga träd och sjöar utan en droppe vatten. Vad är jag?', a: 'En karta', w: ['En dröm', 'En öken', 'En saga'], e: 'På kartan finns allt, fast bara som bilder.' },
-  { l: 2, q: 'Vad har Vänern, Vättern och Västerbotten först, men Siljan inte alls?', a: 'Bokstaven V', w: ['Vatten', 'Fisk', 'Bokstaven N'], e: 'Alla tre börjar på V. I Siljan finns inget V.' },
-  { l: 2, q: 'Vilket landskap börjar med något man kan skriva på?', a: 'Lappland', w: ['Halland', 'Uppland', 'Gotland'], e: 'LAPPland. En lapp.' },
   { l: 2, q: 'Vad går och går men kommer aldrig fram till dörren?', a: 'En klocka', w: ['En brevbärare', 'En snigel', 'En katt'], e: 'Klockan går hela tiden utan att flytta sig.' },
-  { l: 3, q: 'Ett eltåg kör norrut från Skåne mot Lappland. Det blåser från väster. Åt vilket håll blåser röken?', a: 'Det finns ingen rök', w: ['Österut', 'Västerut', 'Söderut'], e: 'Eltåg ryker inte.' },
   { l: 3, q: 'Det ligger 3 äpplen på bordet. Du tar 2. Hur många äpplen har du?', a: '2', w: ['1', '3', '5'], e: 'Du tog två, så du har två.' },
   { l: 3, q: 'Vilket ord blir kortare när man lägger till tre bokstäver?', a: 'Kort', w: ['Lång', 'Stor', 'Smal'], e: 'KORT + ARE = KORTARE.' },
   { l: 3, q: 'Vad kan resa jorden runt och ändå sitta kvar i sitt hörn?', a: 'Ett frimärke', w: ['En kompass', 'En fågel', 'En pilot'], e: 'Frimärket sitter i hörnet på brevet hela vägen.' },
   { l: 3, q: 'Kalle har fem döttrar. Varje dotter har en bror. Hur många barn har Kalle?', a: '6', w: ['5', '10', '11'], e: 'Fem döttrar och en enda bror som alla delar på.' },
   { l: 3, q: 'En bonde har 17 får. Alla utom 9 rymmer. Hur många får har han kvar?', a: '9', w: ['8', '17', '0'], e: 'Alla utom 9 rymde. Alltså är 9 kvar.' },
   { l: 3, q: 'Vad finns en gång i en MINUT, två gånger i ett MOMENT men aldrig i HUNDRA ÅR?', a: 'Bokstaven M', w: ['En sekund', 'Bokstaven N', 'En paus'], e: 'M finns en gång i MINUT och två gånger i MOMENT.' },
-  { l: 3, q: 'Jag börjar i fjällen och slutar i havet. Jag har en mynning men kan inte äta, och en bädd men sover aldrig. Vad är jag?', a: 'En älv', w: ['En väg', 'En orm', 'En vandrare'], e: 'Älven har både mynning och bädd.' },
-  { l: 3, q: 'Vad kan du se mitt i VÄTTERN men aldrig i VÄNERN?', a: 'Bokstaven T', w: ['Bokstaven N', 'Bokstaven R', 'Bokstaven Ä'], e: 'VÄ-TT-ERN. I Vänern finns inget T.' },
   { l: 3, q: 'Du går in i en mörk stuga med en enda tändsticka. Där finns ett stearinljus, en fotogenlampa och en brasa. Vad tänder du först?', a: 'Tändstickan', w: ['Stearinljuset', 'Fotogenlampan', 'Brasan'], e: 'Utan tänd tändsticka tänder du ingenting.' },
   { l: 3, q: 'Vad kan du hålla utan att röra det med händerna?', a: 'Andan', w: ['En boll', 'En penna', 'En katt'], e: 'Du kan hålla andan. Och ett löfte.' },
   { l: 3, q: 'Jag är ett tal. Dubbla mig och lägg till 4, så får du 20. Vilket tal är jag?', a: '8', w: ['6', '10', '12'], e: '8 + 8 = 16, och 16 + 4 = 20.' },
@@ -152,9 +135,7 @@ export const GATOR = [
   { l: 3, q: 'I dag är det måndag. Vilken dag var det dagen före i går?', a: 'Lördag', w: ['Söndag', 'Fredag', 'Onsdag'], e: 'I går var det söndag. Dagen före det var lördag.' },
   { l: 4, q: 'En snigel sitter längst ner i en 5 meter djup brunn. Varje dag klättrar den 3 meter, varje natt halkar den ner 2. Vilken dag kommer den upp?', a: 'Dag 3', w: ['Dag 2', 'Dag 4', 'Dag 5'], e: 'Dag 1 når den 3 m och halkar till 1. Dag 2 når den 4 m och halkar till 2. Dag 3 når den 5 m. Uppe!' },
   { l: 4, q: 'Två mammor och två döttrar äter varsin bulle. Ändå går det bara åt tre bullar. Hur?', a: 'De är mormor, mamma och dotter', w: ['En bulle var jättestor', 'Någon delade sin bulle', 'En av dem fuskade'], e: 'Mamman är både mamma och dotter.' },
-  { l: 4, q: 'Fem landskap sprang ett lopp. Skåne kom före Närke. Närke kom före Uppland. Gotland kom mellan Skåne och Närke. Öland kom sist. Vem kom trea?', a: 'Närke', w: ['Gotland', 'Uppland', 'Skåne'], e: 'Skåne, Gotland, Närke, Uppland, Öland.' },
   { l: 4, q: 'Två ankor simmar framför en anka, två ankor simmar bakom en anka och en anka simmar i mitten. Hur många ankor är det minst?', a: '3', w: ['4', '5', '7'], e: 'Tre ankor på rad räcker.' },
-  { l: 4, q: 'Vad är rätt: "Sveriges näst största sjö HETER Vänern" eller "… ÄR Vänern"?', a: 'Inget av dem', w: ['Heter Vänern', 'Är Vänern', 'Båda går bra'], e: 'Vänern är störst. Näst störst är Vättern.' },
   { l: 4, q: 'Hur många gånger kan du dra 5 från 25?', a: 'En gång', w: ['Fem gånger', 'Fyra gånger', 'Tjugofem gånger'], e: 'Efter första gången drar du från 20.' },
   { l: 4, q: 'Vilket tal ser likadant ut när du vänder det upp och ner?', a: '69', w: ['86', '91', '61'], e: 'Vrid 69 ett halvt varv: 6 blir 9 och 9 blir 6.' },
   { l: 4, q: 'I övermorgon är det fredag. Vilken dag var det i går?', a: 'Tisdag', w: ['Onsdag', 'Måndag', 'Torsdag'], e: 'I dag är det onsdag, så i går var det tisdag.' },
@@ -162,6 +143,31 @@ export const GATOR = [
   { l: 5, q: 'En näckros blir dubbelt så stor varje dag. Efter 10 dagar täcker den hela sjön. Vilken dag täckte den halva?', a: 'Dag 9', w: ['Dag 5', 'Dag 8', 'Dag 2'], e: 'Den dubblas varje dag, så dagen innan var den hälften så stor.' },
   { l: 5, q: 'En klocka slår 3 slag på 2 sekunder. Hur lång tid tar 6 slag?', a: '5 sekunder', w: ['4 sekunder', '6 sekunder', '3 sekunder'], e: 'Det är pauserna som tar tid. 3 slag har 2 pauser, 6 slag har 5.' },
   { l: 5, q: 'Tre kompisar äter tre glassar på tre minuter. Hur lång tid tar det för sex kompisar att äta sex glassar?', a: '3 minuter', w: ['6 minuter', '1 minut', '9 minuter'], e: 'Alla äter samtidigt, en glass var.' },
+];
+
+// Gåtorna i Sverigeversionen: de om Sverige och de som passar överallt.
+export const GATOR = [
+  { l: 1, q: 'Vilket landskap har ett HUS mitt i namnet?', a: 'Bohuslän', w: ['Halland', 'Uppland', 'Närke'], e: 'BoHUSlän. Huset står mitt i namnet.' },
+  { l: 1, q: 'I vilken sjö ska man alltid ha något på huvudet?', a: 'Hjälmaren', w: ['Vänern', 'Siljan', 'Mälaren'], e: 'HJÄLMaren. Hjälm på!' },
+  { l: 1, q: 'Vilken sjö har en kompis i namnet?', a: 'Vänern', w: ['Vättern', 'Hornavan', 'Storsjön'], e: 'VÄNern. En vän.' },
+  { l: 1, q: 'Vilket landskap är minst – inte på kartan, men i namnet?', a: 'Småland', w: ['Öland', 'Blekinge', 'Närke'], e: 'SMÅland. På kartan är det faktiskt ganska stort.' },
+  { l: 1, q: 'Vilken älv lyser i mörkret?', a: 'Ljusnan', w: ['Ljungan', 'Dalälven', 'Lule älv'], e: 'LJUSnan.' },
+  { l: 1, q: 'Vilken älv är alltid färdig?', a: 'Klarälven', w: ['Dalälven', 'Vindelälven', 'Göta älv'], e: 'KLARälven. Klar!' },
+  { l: 1, q: 'Vilken älv blåser det mest i, om man får tro namnet?', a: 'Vindelälven', w: ['Ume älv', 'Ljungan', 'Pite älv'], e: 'VINDelälven.' },
+  { l: 2, q: 'En tupp står precis på gränsen mellan Skåne och Blekinge och värper ett ägg. Var hamnar ägget?', a: 'Ingenstans', w: ['I Skåne', 'I Blekinge', 'Mitt på gränsen'], e: 'Tuppar värper inga ägg. Det gör hönor.' },
+  { l: 2, q: 'Vilket landskap ligger högst upp – inte på kartan, men i namnet?', a: 'Uppland', w: ['Lappland', 'Norrbotten', 'Jämtland'], e: 'UPPland.' },
+  { l: 2, q: 'Var ligger botten högst upp i Sverige?', a: 'Norrbotten', w: ['Västerbotten', 'Skåne', 'Vättern'], e: 'NorrBOTTEN ligger längst upp på kartan.' },
+  { l: 2, q: 'Vilket landskap blir kvar som LAND om första bokstaven ramlar av?', a: 'Öland', w: ['Halland', 'Gotland', 'Uppland'], e: 'ÖLAND utan Ö blir LAND.' },
+  { l: 2, q: 'Vilket landskap verkar ha mest pengar?', a: 'Gästrikland', w: ['Västmanland', 'Hälsingland', 'Medelpad'], e: 'GästRIKland.' },
+  { l: 2, q: 'Vilken bokstav står precis i mitten av SVERIGE?', a: 'R', w: ['E', 'I', 'V'], e: 'S-V-E-R-I-G-E. Tre bokstäver på var sida om R.' },
+  { l: 2, q: 'Vad har Vänern, Vättern och Västerbotten först, men Siljan inte alls?', a: 'Bokstaven V', w: ['Vatten', 'Fisk', 'Bokstaven N'], e: 'Alla tre börjar på V. I Siljan finns inget V.' },
+  { l: 2, q: 'Vilket landskap börjar med något man kan skriva på?', a: 'Lappland', w: ['Halland', 'Uppland', 'Gotland'], e: 'LAPPland. En lapp.' },
+  { l: 3, q: 'Ett eltåg kör norrut från Skåne mot Lappland. Det blåser från väster. Åt vilket håll blåser röken?', a: 'Det finns ingen rök', w: ['Österut', 'Västerut', 'Söderut'], e: 'Eltåg ryker inte.' },
+  { l: 3, q: 'Jag börjar i fjällen och slutar i havet. Jag har en mynning men kan inte äta, och en bädd men sover aldrig. Vad är jag?', a: 'En älv', w: ['En väg', 'En orm', 'En vandrare'], e: 'Älven har både mynning och bädd.' },
+  { l: 3, q: 'Vad kan du se mitt i VÄTTERN men aldrig i VÄNERN?', a: 'Bokstaven T', w: ['Bokstaven N', 'Bokstaven R', 'Bokstaven Ä'], e: 'VÄ-TT-ERN. I Vänern finns inget T.' },
+  { l: 4, q: 'Fem landskap sprang ett lopp. Skåne kom före Närke. Närke kom före Uppland. Gotland kom mellan Skåne och Närke. Öland kom sist. Vem kom trea?', a: 'Närke', w: ['Gotland', 'Uppland', 'Skåne'], e: 'Skåne, Gotland, Närke, Uppland, Öland.' },
+  { l: 4, q: 'Vad är rätt: "Sveriges näst största sjö HETER Vänern" eller "… ÄR Vänern"?', a: 'Inget av dem', w: ['Heter Vänern', 'Är Vänern', 'Båda går bra'], e: 'Vänern är störst. Näst störst är Vättern.' },
+  ...GATOR_ALLA,
 ];
 
 // Ordmatte: varje del är antingen en ledtråd [ledtråd, ord] eller färdiga bokstäver.
@@ -268,3 +274,85 @@ export const MONSTER = [
 // Glada tillrop.
 export const HURRA = ['Rätt!', 'Snyggt!', 'Klurigt löst!', 'Mitt i prick!', 'Smart!', 'Bingo!'];
 export const AJDA = ['Aj då!', 'Nära!', 'Lurad!', 'Inte riktigt!'];
+
+// ---------- Sverige som land i spelet ----------
+//
+// Allt som skiljer länderna åt samlas i ett landsobjekt: orden (landskap,
+// älv, landsdel), landsdelarna, de handskrivna kluringarna och några listor
+// som kluringarna väljer ur. USA:s ligger i usa-data.js.
+
+// Orden för kartans saker. it är frågeordet ensamt (Vilket/Vilken).
+export const ORD_SVERIGE = {
+  landskap: { one: 'landskap', a: 'ett landskap', the: 'landskapet', many: 'landskap', manyThe: 'landskapen', which: 'Vilket landskap', it: 'Vilket', marked: 'det markerade landskapet', neighbors: 'grannlandskap' },
+  river: { one: 'älv', a: 'en älv', the: 'älven', many: 'älvar', manyThe: 'älvarna', which: 'Vilken älv', it: 'Vilken' },
+  lake: { one: 'sjö', a: 'en sjö', the: 'sjön', many: 'sjöar', manyThe: 'sjöarna', which: 'Vilken sjö', it: 'Vilken' },
+  part: { one: 'landsdel', a: 'en landsdel', the: 'landsdelen', many: 'landsdelar', manyThe: 'landsdelarna', which: 'Vilken landsdel', it: 'Vilken' },
+  city: { one: 'ort', many: 'orter', manyThe: 'orterna', which: 'Vilken ort', it: 'Vilken' },
+};
+
+export const SVERIGE = {
+  id: 'se',
+  name: 'Sverige',
+  data: 'data/sverige.json',
+  store: '', // tillägg på nycklarna i localStorage
+  words: ORD_SVERIGE,
+  parts: ['G', 'S', 'N'],
+  partNames: PART_NAMES,
+  partOf: { G: 'Götalands', S: 'Svealands', N: 'Norrlands' },
+  partFill: { G: '#ffd23f', S: '#7fe3bd', N: '#c3adff' },
+  // Titlar på sorterna och ämnena i Pluggkort som skiljer sig mellan länderna.
+  typeTitles: {},
+  topicTitles: {},
+  hub: {
+    tagline: 'En mobil, ett helt sällskap och en karta som har fått fnatt.',
+    kort: 'Landskap, landsdelar, sjöar och älvar. Kort du missar kommer snart igen.',
+    simplified: 'Landskapens gränser, älvarna och sjöarna är förenklade.',
+  },
+  gator: GATOR,
+  ordmatte: ORDMATTE,
+  gomda: GOMDA,
+  monster: MONSTER,
+  inland: INLAND,
+  cities: CITIES,
+  // Bokstäver som kan blandas in bland bokstavsbrickorna.
+  decoys: 'AELNRSTÅÄÖ',
+  // Något namnen har eller inte har, som ledtråd och i Udda fågeln.
+  mark: {
+    test: (letters) => letters.endsWith('LAND'),
+    yes: 'Mitt namn slutar på -land.',
+    no: 'Mitt namn slutar inte på -land.',
+    oddYes: (x) => `${x} slutar på -land. Det gör inte de andra.`,
+    oddNo: (x) => `${x} slutar inte på -land som de andra.`,
+  },
+  riverMark: /ÄLV/,
+  // Älvar och sjöar i tre utsnitt där de blir stora nog att se och trycka på.
+  waterRegions: [
+    ['Torne älv', 'Kalix älv', 'Lule älv', 'Pite älv', 'Skellefte älv', 'Vindelälven', 'Ume älv', 'Torneträsk', 'Stora Lulevatten', 'Hornavan'],
+    ['Ångermanälven', 'Indalsälven', 'Ljungan', 'Ljusnan', 'Storsjön'],
+    ['Dalälven', 'Klarälven', 'Göta älv', 'Siljan', 'Mälaren', 'Hjälmaren', 'Vänern', 'Vättern'],
+  ],
+  // Sjöarna i norr ligger glest, så där visas hela Norrland när man ska trycka på dem.
+  lakeTap: (w, id) => (w.info.get(id).region !== w.regions[2] ? { part: 'N' } : null),
+  bigLakes: ['Vänern', 'Vättern', 'Mälaren', 'Siljan', 'Hjälmaren', 'Storsjön'],
+  easyShapes: ['Skåne', 'Gotland', 'Öland', 'Småland', 'Lappland', 'Dalarna', 'Jämtland', 'Värmland', 'Uppland', 'Norrbotten'],
+  lakeFacts: { Vänern: 'Vänern är Sveriges största sjö.', Vättern: 'Vättern är näst störst i Sverige, efter Vänern.' },
+  udda: {
+    levels: [null, ['kind', 'island'], ['water', 'part', 'mark'], ['part', 'first', 'group', 'mark'], ['coast', 'border', 'first', 'length'], ['coast', 'border', 'mouth', 'length']],
+    // Ön jämförs med landskap som också slutar på -land.
+    islandRest: (o) => o.mark,
+    first: ['V', 'S', 'L', 'H', 'D'],
+    // Älvar och sjöar som låter likadant.
+    water: {
+      rivers: ['Ljungan', 'Ljusnan', 'Dalälven', 'Klarälven', 'Vindelälven'],
+      lakes: ['Siljan', 'Hornavan', 'Mälaren', 'Vänern', 'Vättern', 'Hjälmaren'],
+      oddRivers: ['Siljan', 'Hornavan', 'Mälaren', 'Vänern'],
+      oddLakes: ['Ljungan', 'Ljusnan'],
+    },
+    group: {
+      rest: ['Torneträsk', 'Stora Lulevatten', 'Hornavan'],
+      odd: ['Siljan', 'Storsjön', 'Mälaren', 'Hjälmaren'],
+      e: (x) => `${x} ligger inte i Lappland. Det gör de andra tre.`,
+    },
+    sea: /^(Botten|Kattegatt)/,
+  },
+};

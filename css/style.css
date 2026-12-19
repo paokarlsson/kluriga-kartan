@@ -599,6 +599,46 @@ body[data-screen='klur-wrong'] {
   font-size: 2.6rem;
 }
 
+/* Flaggorna i menyn: vilket land kartan och kluringarna handlar om. */
+.flags {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.flag-btn {
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pressed);
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.flag-btn.on {
+  background: var(--sun);
+  box-shadow: var(--shadow);
+  opacity: 1;
+  transform: rotate(-1deg);
+}
+
+.flag-btn .flag {
+  flex: none;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-sizing: content-box;
+}
+
 .klur-card.passa {
   background: var(--sun);
   transform: rotate(-1deg);
@@ -925,6 +965,13 @@ body[data-screen='klur-wrong'] {
   stroke: var(--ink);
   stroke-width: 1.5px;
   stroke-linejoin: round;
+}
+
+/* Grannländer och rutorna runt Alaska och Hawaii på USA-kartan. */
+.kmap .bd.frame {
+  stroke: #8aa9bb;
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
 }
 
 .kmap .ls.hole {

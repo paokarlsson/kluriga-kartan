@@ -12,6 +12,7 @@ const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
 const PLAYERS_KEY = 'kluriga-kartan:spelare';
 const CATEGORY_KEY = 'kluriga-kartan:sorter';
+// Matchen sparas per land, med landets tillägg (":usa") på nyckeln.
 const MATCH_KEY = 'kluriga-kartan:match';
 const SAVE_INTERVAL_MS = 1000;
 // Spärr mot att någon i farten råkar trycka på nästa skärms knapp.
@@ -71,7 +72,7 @@ function loadCategories() {
   return valid.length ? valid : [...TYPE_IDS];
 }
 
-export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti, soundToggle, toggleSound, keepAwake, setScreen, toHub }) {
+export function createPassa({ app, country, getGeo, getWorld, audio, flash, startConfetti, soundToggle, toggleSound, keepAwake, setScreen, toHub }) {
   let game = null; // pågående match, null = startskärmen
   let setupPlayers = loadPlayers();
   let setupCategories = loadCategories();
@@ -84,11 +85,12 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
   let menu = false; // menyn är öppen mellan rundorna, där spelet inte kan pausas
   let savedAt = 0;
   let raf = 0;
+  const matchKey = MATCH_KEY + (country?.store ?? '');
 
   // Matchen sparas så att den kan fortsätta om appen eller webbläsaren stängs.
   function saveMatch() {
     savedAt = performance.now();
-    write(MATCH_KEY, game ? game.snapshot() : null);
+    write(matchKey, game ? game.snapshot() : null);
   }
 
   // ---------- Byggstenar ----------
@@ -100,7 +102,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
       : '<span class="out-tag">Ute</span>';
 
   const catButton = (id, on, extra = '') => {
-    const t = typeMeta(id);
+    const t = typeMeta(id, getGeo());
     return `<button type="button" class="cat ${extra} ${on ? 'on' : ''}" style="--cat:${t.color}"
       data-cat="${id}" aria-pressed="${on}">${esc(t.soft ?? t.title)}</button>`;
   };
@@ -608,7 +610,7 @@ export function createPassa({ app, getGeo, getWorld, audio, flash, startConfetti
     // Fortsätter en match som pågick när appen stängdes. true om det fanns en.
     restore() {
       try {
-        game = Game.restore(read(MATCH_KEY), { world: getWorld() });
+        game = Game.restore(read(matchKey), { world: getWorld() });
       } catch {
         game = null;
       }
