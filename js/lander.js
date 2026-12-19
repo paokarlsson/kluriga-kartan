@@ -2,8 +2,9 @@
 // land: en annan karta, andra kluringar och egna sparade pluggkort.
 import { SVERIGE } from './klur-data.js';
 import { USA } from './usa-data.js';
+import { ITALIEN } from './italien-data.js';
 
-export const COUNTRIES = [SVERIGE, USA];
+export const COUNTRIES = [SVERIGE, USA, ITALIEN];
 
 const KEY = 'kluriga-kartan:land';
 
@@ -34,6 +35,7 @@ const STARS = [0, 1, 2, 3, 4]
 const FLAGS = {
   se: `<rect width="30" height="20" fill="#006aa7"/><rect x="9" width="4" height="20" fill="#fecc00"/><rect y="8" width="30" height="4" fill="#fecc00"/>`,
   us: `<rect width="30" height="20" fill="#ffffff"/>${STRIPES}<rect width="12" height="10.77" fill="#3c3b6e"/>${STARS}`,
+  it: `<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#ffffff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>`,
 };
 
 export const flagSvg = (c, w = 42) =>

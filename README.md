@@ -23,6 +23,8 @@ telefonen. Allt är på svenska oavsett land.
   Census-regionerna Nordöstra USA, Mellanvästern, Södra USA och Västra USA i
   stället för landsdelar. Alaska och Hawaii ligger i egna rutor och är med i
   ordlekar och pluggkort men inte där man trycker på en del av kartan.
+- **Italien**: 20 regioner, 12 floder, 7 sjöar och 73 städer, i landsdelarna
+  Norditalien, Mellersta Italien och Syditalien (med Sicilien och Sardinien).
 
 Alla 18 sorter och Pluggkort finns för varje land. Sorterna som handlar om
 kartan byter namn efter landet (Sjöar och floder, Regioner, Städer). Pluggkort
@@ -214,6 +216,7 @@ versionen i `sw.js`. Båda ska checkas in. CI kontrollerar att de är aktuella.
 - `js/klur-data.js`: sorterna, orterna och de handskrivna kluringarna, och
   `SVERIGE`, landsobjektet med ord, landsdelar och regler för Sverige
 - `js/usa-data.js`: landsobjektet `USA` med de handskrivna kluringarna om USA
+- `js/italien-data.js`: landsobjektet `ITALIEN` med de handskrivna kluringarna om Italien
 - `js/lander.js`: listan med länder, det sparade valet och flaggorna
 - `js/klur-map.js`: kartgeometri, träfftest och kartritning, utan DOM
 - `js/kort.js`: pluggkorten och schemat för när de kommer igen, utan DOM
@@ -226,6 +229,9 @@ versionen i `sw.js`. Båda ska checkas in. CI kontrollerar att de är aktuella.
   SWEREF 99 TM, där en enhet är en kilometer
 - `data/usa.json`: delstater, floder, sjöar, städer och grannländer i Albers
   USA-projektion. Görs om med `scripts/usa-karta.mjs` (instruktioner i filen)
+- `data/italien.json`: regioner, floder, sjöar, städer och grannländer i en
+  ytriktig projektion där en enhet är ungefär en kilometer. Görs om med
+  `scripts/italien-karta.mjs`. Båda generatorerna delar `scripts/karta-verktyg.mjs`
 
 ## Publicering
 
@@ -251,6 +257,8 @@ vid push till `main`. Det kräver att **Settings → Pages → Source** står p�
   ODbL. Rikets kontur från Natural Earth (public domain).
 - USA-kartan: delstater från US Census Bureau (via us-atlas, public domain),
   floder, sjöar och grannländer från Natural Earth (public domain).
+- Italienkartan: regioner, floder, sjöar och grannländer från Natural Earth
+  (public domain).
 - Typsnitt: [Lilita One](https://fonts.google.com/specimen/Lilita+One) och
   [Nunito](https://fonts.google.com/specimen/Nunito), SIL Open Font License
   (`fonts/OFL-*.txt`). Ligger lokalt så att de fungerar offline.

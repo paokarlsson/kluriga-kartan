@@ -289,7 +289,8 @@ test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternati
 });
 
 test('länderna har egna nycklar och flaggor', () => {
-  assert.deepEqual(COUNTRIES.map((c) => c.id), ['se', 'us']);
-  assert.equal(new Set(COUNTRIES.map((c) => c.store)).size, 2);
+  assert.deepEqual(COUNTRIES.map((c) => c.id), ['se', 'us', 'it']);
+  assert.equal(new Set(COUNTRIES.map((c) => c.store)).size, 3);
+  assert.equal(new Set(COUNTRIES.map((c) => c.data)).size, 3);
   assert.equal(countryById('xx').id, 'se');
 });

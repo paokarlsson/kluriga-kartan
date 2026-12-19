@@ -1,7 +1,8 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = 'ecfe01445a23';
+self.PRECACHE_VERSION = 'a197ea19aea7';
 self.PRECACHE_FILES = [
   "css/style.css",
+  "data/italien.json",
   "data/sverige.json",
   "data/usa.json",
   "fonts/lilita-one-latin.woff2",
@@ -16,6 +17,7 @@ self.PRECACHE_FILES = [
   "js/game.js",
   "js/html.js",
   "js/icons.js",
+  "js/italien-data.js",
   "js/klur-data.js",
   "js/klur-map.js",
   "js/klur-puzzles.js",

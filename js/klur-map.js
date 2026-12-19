@@ -255,7 +255,10 @@ export function mapSvg(geo, opt = {}) {
     o += `<text class="pin-lbl" x="${r1(x)}" y="${r1(y + fs * 0.36)}" font-size="${r1(fs)}" text-anchor="middle">${escXml(p.text)}</text>`;
   }
   for (const lb of opt.labels ?? []) {
-    const [x, y] = lb.at;
+    // Långa namn nära kanten (Friuli-Venezia Giulia) flyttas in så att de syns hela.
+    const half = lb.text.length * fs * 0.3;
+    const [x0, y] = lb.at;
+    const x = crop[2] > 2 * half ? Math.min(Math.max(x0, crop[0] + half), crop[0] + crop[2] - half) : x0;
     if (lb.from) {
       o += `<line class="lead-line" x1="${r1(lb.from[0])}" y1="${r1(lb.from[1])}" x2="${r1(x)}" y2="${r1(y)}"/>`;
     }

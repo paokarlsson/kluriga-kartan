@@ -50,8 +50,9 @@ export function buildWorld(geo, c = geo.country ?? SVERIGE) {
     info,
     names: ids(geo.items),
     landskap: ids(geo.landskap),
-    rivers: ids(geo.rivers),
-    lakes: ids(geo.lakes),
+    // Floderna och sjöarna i nummerordning, alltså från norr till söder.
+    rivers: ids([...geo.rivers].sort((a, b) => a.num - b.num)),
+    lakes: ids([...geo.lakes].sort((a, b) => a.num - b.num)),
   };
   // Vatten per landskap. "sure" är det som säkert stämmer (står i datan),
   // "maybe" är allt som över huvud taget nuddar landskapet på kartan.
@@ -381,18 +382,20 @@ function sen(w, rng, level, seen) {
     makers.push(() => {
       const byLen = (n) => w.names.filter((x) => w.info.get(x).len === n);
       const n = randInt(rng, 5, 10);
+      const items = [0, 1, 2].map((k) => pick(rng, byLen(n + k)));
+      const wrong = w.names.filter((x) => !items.includes(x) && w.info.get(x).len !== n + 3 && Math.abs(w.info.get(x).len - n - 3) <= 2);
+      // Alla längder finns inte i alla länder.
+      if (!items.every(Boolean) || !byLen(n + 3).length || wrong.length < 3) return null;
       return {
-        items: [0, 1, 2].map((k) => pick(rng, byLen(n + k))),
+        items,
         a: pick(rng, byLen(n + 3)),
-        w: shuffle(
-          rng,
-          w.names.filter((x) => w.info.get(x).len !== n + 3 && Math.abs(w.info.get(x).len - n - 3) <= 2),
-        ).slice(0, 3),
+        w: shuffle(rng, wrong).slice(0, 3),
         e: `Namnen blir en bokstav längre varje gång: ${n}, ${n + 1}, ${n + 2} och sedan ${n + 3} bokstäver.`,
       };
     });
   }
-  const s = pick(rng, makers)();
+  let s = null;
+  while (!s) s = pick(rng, makers)();
   return {
     ask,
     show: { kind: 'seq', items: s.items },
@@ -1204,7 +1207,10 @@ function landsdelar(w, rng, level) {
   const twoParts = () => {
     const kind = pick(rng, ['river', 'lake']);
     const list = kind === 'river' ? w.rivers : w.lakes;
-    const id = pick(rng, list.filter((x) => I(x).parts.length === 2));
+    // Italien har ingen sjö som delas av två landsdelar.
+    const shared = list.filter((x) => I(x).parts.length === 2);
+    if (!shared.length) return null;
+    const id = pick(rng, shared);
     const [a, b] = PARTS.filter((p) => I(id).parts.includes(p)).map((p) => N[p]);
     const it = w.geo.byId.get(id);
     return {
@@ -1288,7 +1294,10 @@ function orter(w, rng, level) {
   };
 
   const cityLake = () => {
-    const c = pick(rng, known.filter((x) => x.lake));
+    // Alla länder har inte kända orter vid sjöar på de lätta nivåerna.
+    const byLake = known.filter((x) => x.lake);
+    if (!byLake.length) return null;
+    const c = pick(rng, byLake);
     const other = w.lakes.filter((x) => far(x)(c));
     // De svårare nivåerna väljer bland sjöarna som ligger närmast.
     const wrong = level >= 3 ? [...other].sort((p, q) => c.toLake.get(p) - c.toLake.get(q)).slice(0, 3) : some(other);
@@ -1302,7 +1311,9 @@ function orter(w, rng, level) {
   };
 
   const lakeCity = () => {
-    const c = pick(rng, known.filter((x) => x.lake));
+    const byLake = known.filter((x) => x.lake);
+    if (!byLake.length) return null;
+    const c = pick(rng, byLake);
     const dry = shuffle(rng, known.filter(far(c.lake)));
     // Helst orter vid andra sjöar när det ska vara svårt.
     const wrong = level >= 3 ? [...dry.filter((x) => x.lake), ...dry.filter((x) => !x.lake)] : dry;
@@ -1317,7 +1328,9 @@ function orter(w, rng, level) {
   };
 
   const lakeNot = () => {
-    const lake = pick(rng, w.lakes.filter((x) => atLake(x).length >= 3));
+    const lakes = w.lakes.filter((x) => atLake(x).length >= 3);
+    if (!lakes.length) return null;
+    const lake = pick(rng, lakes);
     const odd = pick(rng, w.cities.filter((c) => c.lake && far(lake)(c)));
     return {
       ask: `Tre av ${ort.manyThe} ligger vid ${lake}. Vilken gör det inte?`,
