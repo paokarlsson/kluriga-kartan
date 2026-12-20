@@ -257,7 +257,7 @@ export function createTyck({ app, startConfetti, setScreen, toHub }) {
         <button type="button" class="back" data-act="hub">‹ Tillbaka</button>
         <header class="tyck-head sticker">
           <p class="klur-big tyck-hello">${greeting()}</p>
-          <p>Du är vår systemtestare. Berätta vad du tycker om spelet. Det finns inga fel svar, och allt du skriver hjälper oss att göra det bättre.</p>
+          <p>Du är en av våra testare. Berätta vad du tycker om spelet. Det finns inga fel svar, och allt du skriver hjälper oss att göra det bättre.</p>
           <label class="tyck-name">Vad heter du?
             <input type="text" class="tyck-text" data-q="namn" value="${esc(answers.namn ?? '')}" autocomplete="given-name" maxlength="40" placeholder="Skriv ditt namn">
           </label>
@@ -265,7 +265,7 @@ export function createTyck({ app, startConfetti, setScreen, toHub }) {
         ${QUESTIONS.map((q, i) => questionHtml(q, answers, i + 1)).join('')}
         <p class="tyck-progress hint" aria-live="polite">${progress()}</p>
         <button type="button" class="btn big" data-act="send">Skicka svaren</button>
-        <p class="hint tyck-small">Svaren skickas som ett meddelande. Välj vem som ska få det, till exempel mamma eller pappa.</p>
+        <p class="hint tyck-small">Svaren skickas som ett meddelande. Välj vem som ska få det.</p>
         <button type="button" class="btn ghost" data-act="clear">Töm formuläret</button>
       </section>`;
     setScreen('tyck', 'meny');
