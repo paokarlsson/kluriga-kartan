@@ -83,7 +83,8 @@ export function stageHtml(geo, p, { revealed = false, twist = null, chip = true 
 }
 
 // Svarsdelen: alternativ, skuggor, bokstavsbrickor eller en karta att trycka på.
-export function answerHtml(geo, p) {
+// lock: ha med knappen Lås svar. Hemlig omröstning låser med insatsen i stället.
+export function answerHtml(geo, p, { lock = true } = {}) {
   const a = p.answer;
   if (a.kind === 'choice') {
     const wordy = a.options.some((o) => o.length > 16);
@@ -104,12 +105,12 @@ export function answerHtml(geo, p) {
       <div class="klur-tiles">${a.letters.map((c, i) => `<button type="button" class="ltile" data-tile="${i}">${c}</button>`).join('')}</div>
       <div class="klur-row">
         <button type="button" class="btn" data-act="clear">Sudda</button>
-        <button type="button" class="btn big lock" data-act="lock" disabled>Lås svar</button>
+        ${lock ? '<button type="button" class="btn big lock" data-act="lock" disabled>Lås svar</button>' : ''}
       </div>`;
   }
   return `
     <div class="klur-mapbox klur-pick ${mapShape(geo, a.map)}">${mapSvg(geo, a.map)}</div>
-    <button type="button" class="btn big lock" data-act="lock" disabled></button>`;
+    ${lock ? '<button type="button" class="btn big lock" data-act="lock" disabled></button>' : ''}`;
 }
 
 // Facit: omdömet, rätt svar och förklaringen. given är det som svarades.
@@ -160,6 +161,25 @@ export function newInput(p) {
   };
 }
 
+// Vad som återstår innan svaret går att låsa, eller null när det är komplett.
+export function inputHint(geo, p, input) {
+  const a = p.answer;
+  if (a.kind === 'choice' || a.kind === 'shapes') return 'Välj ett svar först';
+  if (a.kind === 'tiles') return input.slots.includes(-1) ? 'Lägg alla brickor först' : null;
+  const need = a.kind === 'map' ? 1 : a.targets.length;
+  if (input.sel.length === need) return null;
+  if (need === 1) return 'Tryck på kartan';
+  const what = geo.country ? geo.country.words[a.pick].many : { landskap: 'landskap', lake: 'sjöar', river: 'älvar' }[a.pick];
+  return input.sel.length ? `${input.sel.length} av ${need} valda` : `Välj ${need} ${what}`;
+}
+
+// Svaret av det valda, i formen som isRight() tar.
+export function inputGiven(p, input) {
+  const a = p.answer;
+  if (a.kind === 'tiles') return input.slots.map((i) => a.letters[i]).join('');
+  return a.kind === 'map' ? input.sel[0] : [...input.sel];
+}
+
 // Ritar det valda i svarsdelen. Körs efter varje tryck och när frågan ritats om.
 export function paintInput(geo, root, p, input) {
   const a = p.answer;
@@ -174,15 +194,13 @@ export function paintInput(geo, root, p, input) {
     if (lock) lock.disabled = input.slots.includes(-1);
   } else if (a.kind === 'map' || a.kind === 'mapset') {
     const svg = root.querySelector('.klur-pick svg');
-    if (!svg || !lock) return;
-    const need = a.kind === 'map' ? 1 : a.targets.length;
+    if (!svg) return;
     svg.querySelectorAll('.sel').forEach((el) => el.classList.remove('sel'));
     for (const id of input.sel) svg.querySelector(`[data-k="${geo.byId.get(id).key}"]`)?.classList.add('sel');
-    lock.disabled = input.sel.length !== need;
-    const what = geo.country ? geo.country.words[a.pick].many : { landskap: 'landskap', lake: 'sjöar', river: 'älvar' }[a.pick];
-    if (!lock.disabled) lock.textContent = 'Lås svar';
-    else if (need === 1) lock.textContent = 'Tryck på kartan';
-    else lock.textContent = input.sel.length ? `${input.sel.length} av ${need} valda` : `Välj ${need} ${what}`;
+    if (!lock) return;
+    const hint = inputHint(geo, p, input);
+    lock.disabled = hint !== null;
+    lock.textContent = hint ?? 'Lås svar';
   }
 }
 
@@ -203,7 +221,6 @@ function mapTap(geo, root, p, input, ev, svg) {
 // svar är låst, true när trycket bara ändrade det valda och false när det
 // inte gällde svarsdelen.
 export function answerClick(geo, root, p, input, ev) {
-  const a = p.answer;
   const svg = ev.target.closest('.klur-pick svg');
   if (svg) {
     mapTap(geo, root, p, input, ev, svg);
@@ -226,9 +243,6 @@ export function answerClick(geo, root, p, input, ev) {
     paintInput(geo, root, p, input);
     return true;
   }
-  if (t.dataset.act === 'lock') {
-    if (a.kind === 'tiles') return { given: input.slots.map((i) => a.letters[i]).join('') };
-    return { given: a.kind === 'map' ? input.sel[0] : [...input.sel] };
-  }
+  if (t.dataset.act === 'lock') return { given: inputGiven(p, input) };
   return false;
 }

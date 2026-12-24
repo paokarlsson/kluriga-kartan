@@ -10,6 +10,7 @@ const STORE = 'kluriga-kartan:tyck';
 
 export const GAMES = [
   { id: 'passa', title: 'Passa kartan' },
+  { id: 'vote', title: 'Hemlig omröstning' },
   { id: 'kort', title: 'Pluggkort' },
 ];
 

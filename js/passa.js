@@ -1,17 +1,14 @@
 // Passa kartan: sällskapsspelet. Mobilen är en bomb med dold timer som går
-// runt i sällskapet. Här finns startskärmen och matchens skärmar. Reglerna
-// ligger i game.js och kluringarna ritas med klur-view.js.
-import { Game, RULES, LEVELS, levelForAge } from './game.js';
-import { TYPE_IDS } from './klur-puzzles.js';
-import { stageHtml, answerHtml, verdictHtml, startZoom, newInput, paintInput, answerClick, typeMeta } from './klur-view.js';
+// runt i sällskapet. Här finns matchens skärmar. Startskärmen ligger i
+// start.js, reglerna i game.js och kluringarna ritas med klur-view.js.
+import { Game, RULES, LEVELS } from './game.js';
+import { stageHtml, answerHtml, verdictHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
 import { vibrate } from './audio.js';
 import { esc } from './html.js';
+import { read, write } from './lagring.js';
+import { catButton } from './start.js';
 import * as icon from './icons.js';
 
-const MIN_PLAYERS = 2;
-const MAX_PLAYERS = 8;
-const PLAYERS_KEY = 'kluriga-kartan:spelare';
-const CATEGORY_KEY = 'kluriga-kartan:sorter';
 // Matchen sparas per land, med landets tillägg (":usa") på nyckeln.
 const MATCH_KEY = 'kluriga-kartan:match';
 const SAVE_INTERVAL_MS = 1000;
@@ -31,51 +28,8 @@ const RULES_HTML = `
   <li>Nivån styr hur kluriga uppgifterna är: Barn nivå ${LEVELS.barn.from}–${LEVELS.barn.to}, Normal ${LEVELS.normal.from}–${LEVELS.normal.to} och Nörd ${LEVELS.nord.from}–${LEVELS.nord.to} av 5. Barn får dessutom tre svarsalternativ i stället för fyra.</li>
   <li>Slå på ljudet (och stäng av ljudlöst läge på iPhone) för full effekt.</li>`;
 
-const newPlayer = () => ({ alias: '', age: '', level: 'normal', manual: false });
-
-function read(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {
-    return null; // ingen lagring eller trasig sparning
-  }
-}
-
-function write(key, value) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Inte viktigt om det inte går att spara.
-  }
-}
-
-function loadPlayers() {
-  const saved = read(PLAYERS_KEY);
-  if (Array.isArray(saved) && saved.length >= MIN_PLAYERS) {
-    return saved.slice(0, MAX_PLAYERS).map((p) => ({ ...newPlayer(), ...p, level: p?.level in LEVELS ? p.level : 'normal' }));
-  }
-  return [newPlayer(), newPlayer()];
-}
-
-// Från början är alla sorter ikryssade. Valet sparas som { on, known }, så att
-// sorter som har kommit till sedan dess också är ikryssade. Förr sparades
-// bara listan, och då fanns inte sorterna i ADDED.
-const ADDED = ['vatten', 'landsdelar', 'orter'];
-
-function loadCategories() {
-  const saved = read(CATEGORY_KEY);
-  const on = Array.isArray(saved) ? saved : saved?.on;
-  if (!Array.isArray(on)) return [...TYPE_IDS];
-  const known = Array.isArray(saved) ? TYPE_IDS.filter((id) => !ADDED.includes(id)) : (saved.known ?? []);
-  const valid = TYPE_IDS.filter((id) => on.includes(id) || !known.includes(id));
-  return valid.length ? valid : [...TYPE_IDS];
-}
-
-export function createPassa({ app, country, getGeo, getWorld, audio, flash, startConfetti, soundToggle, toggleSound, keepAwake, setScreen, toHub }) {
+export function createPassa({ app, country, getGeo, getWorld, audio, flash, startConfetti, soundToggle, toggleSound, keepAwake, setScreen, start, toHub }) {
   let game = null; // pågående match, null = startskärmen
-  let setupPlayers = loadPlayers();
-  let setupCategories = loadCategories();
   let pendingCategories = []; // det den som sprängdes väljer för nästa runda
   let rendered = null; // vad som senast ritades, för att veta när skärmen behöver ritas om
   let input = null; // det valda men inte låsta svaret på kluringen som ligger framme
@@ -100,12 +54,6 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
     lives > 0
       ? `<span class="hearts" role="img" aria-label="${lives} liv kvar">${Array.from({ length: RULES.lives }, (_, i) => icon.heart(i < lives, 22)).join('')}</span>`
       : '<span class="out-tag">Ute</span>';
-
-  const catButton = (id, on, extra = '') => {
-    const t = typeMeta(id, getGeo());
-    return `<button type="button" class="cat ${extra} ${on ? 'on' : ''}" style="--cat:${t.color}"
-      data-cat="${id}" aria-pressed="${on}">${esc(t.soft ?? t.title)}</button>`;
-  };
 
   // Knappen i hörnet på skärmarna mellan kluringarna. Där finns ingen timer
   // som tickar, så den öppnar bara menyn med Fortsätt och Avsluta match.
@@ -143,7 +91,7 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
       <section class="chooser">
         <p class="section-title">${esc(chooser.alias)} väljer kluringar <span>en eller två sorter</span></p>
         <div class="category-grid">
-          ${game.categories.map((id) => catButton(id, pendingCategories.includes(id), 'pick')).join('')}
+          ${game.categories.map((id) => catButton(getGeo(), id, pendingCategories.includes(id), 'pick')).join('')}
         </div>
         <p class="chooser-hint">${chooserHint()}</p>
       </section>`;
@@ -157,57 +105,16 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
 
   // ---------- Skärmar ----------
 
+  const setup = {
+    title: 'Passa kartan',
+    tagline: 'Lös kluringen och skicka bomben vidare innan den smäller!',
+    icon: icon.bomb(88),
+    rules: RULES_HTML,
+    start: startMatch,
+  };
+
   function renderSetup() {
-    const canStart = setupPlayers.every((p) => p.alias.trim().length > 0);
-    const all = setupCategories.length === TYPE_IDS.length;
-    app.innerHTML = `
-      <section class="screen setup">
-        <button type="button" class="back">‹ Kluriga kartan</button>
-        <header class="logo">
-          <div class="logo-bomb">${icon.bomb(88)}</div>
-          <h1>Passa kartan</h1>
-          <p class="tagline">Lös kluringen och skicka bomben vidare innan den smäller!</p>
-        </header>
-        <ol class="players">
-          ${setupPlayers
-            .map(
-              (p, i) => `
-            <li class="player-row" data-i="${i}">
-              <input class="alias" type="text" placeholder="Spelare ${i + 1}" maxlength="14"
-                value="${esc(p.alias)}" autocomplete="off" enterkeyhint="next" aria-label="Alias">
-              <input class="age" type="number" inputmode="numeric" placeholder="Ålder" min="1" max="120"
-                value="${esc(p.age)}" aria-label="Ålder">
-              <div class="levels" role="radiogroup" aria-label="Nivå">
-                ${Object.entries(LEVELS)
-                  .map(
-                    ([key, l]) =>
-                      `<button type="button" class="level ${p.level === key ? 'on' : ''}" data-level="${key}"
-                        role="radio" aria-checked="${p.level === key}">${l.label}</button>`,
-                  )
-                  .join('')}
-              </div>
-              ${setupPlayers.length > MIN_PLAYERS ? `<button type="button" class="remove" aria-label="Ta bort spelare">${icon.close()}</button>` : ''}
-            </li>`,
-            )
-            .join('')}
-        </ol>
-        ${setupPlayers.length < MAX_PLAYERS ? '<button type="button" class="btn ghost add">+ Lägg till spelare</button>' : ''}
-        <section class="categories">
-          <div class="section-row">
-            <p class="section-title">Kluringar <span>blandas fråga för fråga</span></p>
-            <button type="button" class="mini all-cats">${all ? 'Rensa' : 'Alla'}</button>
-          </div>
-          <div class="category-grid">
-            ${TYPE_IDS.map((id) => catButton(id, setupCategories.includes(id))).join('')}
-          </div>
-        </section>
-        <button type="button" class="btn big start" ${canStart ? '' : 'disabled'}>Starta match</button>
-        ${soundToggle()}
-        <details class="rules">
-          <summary>Så spelar man</summary>
-          <ul>${RULES_HTML}</ul>
-        </details>
-      </section>`;
+    start.render(setup);
     rendered = { screen: 'setup' };
     setScreen('passa-setup', 'meny');
   }
@@ -359,60 +266,10 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
 
   // ---------- Händelser ----------
 
-  app.addEventListener('input', (ev) => {
-    const row = ev.target.closest('.player-row');
-    if (!row || game) return;
-    const p = setupPlayers[Number(row.dataset.i)];
-    if (ev.target.classList.contains('alias')) p.alias = ev.target.value;
-    if (ev.target.classList.contains('age')) {
-      p.age = ev.target.value;
-      if (!p.manual) {
-        p.level = levelForAge(parseInt(p.age, 10));
-        row.querySelectorAll('.level').forEach((b) => {
-          b.classList.toggle('on', b.dataset.level === p.level);
-          b.setAttribute('aria-checked', b.dataset.level === p.level);
-        });
-      }
-    }
-    write(PLAYERS_KEY, setupPlayers);
-    const start = app.querySelector('.start');
-    if (start) start.disabled = !setupPlayers.every((x) => x.alias.trim().length > 0);
-  });
-
-  function setupClick(t) {
-    const row = t.closest('.player-row');
-    if (t.classList.contains('back')) return toHub();
-    if (t.classList.contains('sound')) return toggleSound();
-    if (t.classList.contains('start')) return startMatch();
-    if (t.classList.contains('cat')) {
-      // Minst en sort måste vara ikryssad.
-      const id = t.dataset.cat;
-      if (!setupCategories.includes(id)) setupCategories = TYPE_IDS.filter((c) => c === id || setupCategories.includes(c));
-      else if (setupCategories.length > 1) setupCategories = setupCategories.filter((c) => c !== id);
-    } else if (t.classList.contains('all-cats')) {
-      // Alla, eller bara den första så att det går fort att välja några få.
-      setupCategories = setupCategories.length === TYPE_IDS.length ? [TYPE_IDS[0]] : [...TYPE_IDS];
-    } else if (t.classList.contains('level')) {
-      const p = setupPlayers[Number(row.dataset.i)];
-      p.level = t.dataset.level;
-      p.manual = true;
-    } else if (t.classList.contains('remove')) {
-      setupPlayers.splice(Number(row.dataset.i), 1);
-    } else if (t.classList.contains('add')) {
-      setupPlayers.push(newPlayer());
-    } else {
-      return;
-    }
-    write(PLAYERS_KEY, setupPlayers);
-    write(CATEGORY_KEY, { on: setupCategories, known: TYPE_IDS });
-    renderSetup();
-    if (t.classList.contains('add')) app.querySelectorAll('.alias')[setupPlayers.length - 1].focus();
-  }
-
   function click(ev) {
     const t = ev.target.closest('button');
     if (!game) {
-      if (t && !t.disabled) setupClick(t);
+      if (t && !t.disabled) start.click(t, setup);
       return;
     }
     audio.unlock();
@@ -523,12 +380,11 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
     app.querySelector('.chooser-hint').textContent = chooserHint();
   }
 
-  function startMatch() {
+  function startMatch({ players, categories }) {
     audio.unlock();
     audio.keepAlive();
     keepAwake();
-    const players = setupPlayers.map((p) => ({ alias: p.alias.trim(), level: p.level }));
-    game = new Game({ players, world: getWorld(), categories: setupCategories });
+    game = new Game({ players, world: getWorld(), categories });
     pendingCategories = [];
     startLoop();
     render();

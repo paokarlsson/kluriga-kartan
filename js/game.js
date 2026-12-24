@@ -1,4 +1,5 @@
-// Spelmotorn för Passa kartan. Ren logik utan DOM, så att den går att testa
+// Spelmotorn för Passa kartan, och nivåerna och svårighetstrappan som
+// Hemlig omröstning också använder. Ren logik utan DOM, så att den går att testa
 // i Node. Tiden kommer från clock() i millisekunder, så att testerna kan
 // styra den.
 import { makePuzzle, isRight, twistFor, TYPE_IDS } from './klur-puzzles.js';
@@ -58,6 +59,30 @@ export function trimOptions(puzzle, n, rng) {
   );
   const options = a.options.filter((_, i) => !drop.has(i));
   return { ...puzzle, answer: { ...a, options, correct: options.indexOf(right) } };
+}
+
+// Nästa sort ur en blandad hög. Alla kommer en gång innan någon kommer igen,
+// och samma sort kommer inte två gånger i rad om det finns fler. state har
+// högen (bag) och sorten som kom senast (lastCategory).
+export function drawCategory(state, categories, rng) {
+  if (state.bag.length === 0) {
+    state.bag = shuffle(rng, categories);
+    const end = state.bag.length - 1;
+    if (end > 0 && state.bag[end] === state.lastCategory) [state.bag[0], state.bag[end]] = [state.bag[end], state.bag[0]];
+  }
+  return (state.lastCategory = state.bag.pop());
+}
+
+// En kluring på nivån, av sorten som next() ger.
+export function drawPuzzle(world, next, level, rng, seen) {
+  for (let tries = 0; tries < 6; tries++) {
+    try {
+      return makePuzzle(world, next(), level, rng, seen);
+    } catch {
+      // En generator hittade ingen uppgift: ta nästa sort.
+    }
+  }
+  return makePuzzle(world, 'gator', level, rng, seen);
 }
 
 export const RULES = {
@@ -179,28 +204,14 @@ export class Game {
     this.current = { type: 'fraga', level, puzzle, twist, given: null };
   }
 
-  // Rundans sorter i blandad ordning. Alla kommer en gång innan någon kommer
-  // igen, och samma sort kommer inte två gånger i rad om det finns fler.
   nextCategory() {
-    if (this.bag.length === 0) {
-      this.bag = shuffle(this.rng, this.roundCategories);
-      const end = this.bag.length - 1;
-      if (end > 0 && this.bag[end] === this.lastCategory) [this.bag[0], this.bag[end]] = [this.bag[end], this.bag[0]];
-    }
-    return (this.lastCategory = this.bag.pop());
+    return drawCategory(this, this.roundCategories, this.rng);
   }
 
   makePuzzle(level) {
     const lv = puzzleLevel(level, this.difficulty());
-    for (let tries = 0; tries < 6; tries++) {
-      try {
-        const puzzle = makePuzzle(this.world, this.nextCategory(), lv, this.rng, this.seen);
-        return trimOptions(puzzle, LEVELS[level].options, this.rng);
-      } catch {
-        // En generator hittade ingen uppgift: ta nästa sort.
-      }
-    }
-    return trimOptions(makePuzzle(this.world, 'gator', lv, this.rng, this.seen), LEVELS[level].options, this.rng);
+    const puzzle = drawPuzzle(this.world, () => this.nextCategory(), lv, this.rng, this.seen);
+    return trimOptions(puzzle, LEVELS[level].options, this.rng);
   }
 
   // Svårighetstrappan: första rundan är lättast, och sista möjliga rundan svårast.

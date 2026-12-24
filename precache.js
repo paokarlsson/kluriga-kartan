@@ -1,5 +1,5 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = 'a197ea19aea7';
+self.PRECACHE_VERSION = '942d5fd66672';
 self.PRECACHE_FILES = [
   "css/style.css",
   "data/italien.json",
@@ -25,11 +25,15 @@ self.PRECACHE_FILES = [
   "js/klur.js",
   "js/kort-spel.js",
   "js/kort.js",
+  "js/lagring.js",
   "js/lander.js",
   "js/main.js",
+  "js/omrostning-spel.js",
+  "js/omrostning.js",
   "js/order.js",
   "js/passa.js",
   "js/random.js",
+  "js/start.js",
   "js/tempo.js",
   "js/tyck.js",
   "js/usa-data.js",

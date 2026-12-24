@@ -57,7 +57,26 @@ stället för flaggor.
 - Matchen sparas hela tiden. Stängs appen mitt i en runda fortsätter den
   pausad nästa gång.
 
-### Sorterna
+## Hemlig omröstning
+
+Lugnare och mer taktiskt, med samma kluringar men utan bomb. Spelet kommer från
+[Passa flaggan](https://github.com/paokarlsson/passa-flaggan).
+
+- Samma spelare, nivåer och sorter som i Passa kartan. Man väljer 5, 10 eller
+  15 frågor.
+- Alla får samma kluring. Mobilen går runt, och var och en svarar och satsar
+  1–3 poäng på hur säker den är. Rätt ger insatsen, fel drar av den.
+- När alla har svarat läggs mobilen i mitten och allas svar visas samtidigt,
+  med facit. På kartfrågor syns också var de som svarade fel tryckte.
+- Vem som svarar först byts varje fråga. Det finns ingen tidsgräns.
+- Kluringens nivå är snittet av var spelarna ligger i svårighetstrappan, som går
+  från första till sista frågan (minst 10 steg). Barn ser tre alternativ och de
+  andra fyra, alltid med rätt svar.
+- Flest poäng efter sista frågan vinner. Blir det lika delar man på segern.
+- Matchen sparas hela tiden. Stängs appen medan någon svarar börjar den om med
+  överlämningen, så att ingen annan ser ett halvfärdigt svar.
+
+## Sorterna
 
 | Sort | Vad man gör |
 | --- | --- |
@@ -209,7 +228,11 @@ versionen i `sw.js`. Båda ska checkas in. CI kontrollerar att de är aktuella.
 - `js/main.js`: start, ljud av/på, blinkningar, konfetti, bakåtknappen och uppdateringar
 - `js/game.js`: spelmotorn för Passa kartan (faser, bomb, liv, frikort, nivåer), utan DOM
 - `js/order.js`: turordningen
-- `js/passa.js`: skärmarna i Passa kartan (startskärm, överlämning, smäll, vinnare)
+- `js/start.js`: startskärmen som sällskapsspelen delar (spelare, nivåer, sorter)
+- `js/omrostning.js`: spelmotorn för Hemlig omröstning (svar, insatser, poäng), utan DOM
+- `js/omrostning-spel.js`: skärmarna i Hemlig omröstning
+- `js/lagring.js`: sparar och läser JSON i webbläsaren
+- `js/passa.js`: skärmarna i Passa kartan (överlämning, smäll, vinnare)
 - `js/klur.js`: menyn
 - `js/klur-view.js`: det spelen ritar kluringar med (uppgift, svarsdel, facit)
 - `js/klur-puzzles.js`: bygger kluringarna och rättar svaren, utan DOM
