@@ -1,11 +1,13 @@
-// Kluriga kartan: menyn. Passa kartan, Pluggkorten och Tyck till har egna
-// filer och ritar sig själva i #app. main.js står för ljudet, blinkningarna,
+// Kluriga kartan: menyn. Passa kartan, Hemlig omröstning, Pluggkorten och Tyck
+// till har egna filer och ritar sig själva i #app. main.js står för ljudet, blinkningarna,
 // konfettin och bakåtknappen. Flaggorna överst i menyn väljer land: Sverige
 // eller USA, med var sin karta, egna kluringar och egna pluggkort.
 import { buildGeo } from './klur-map.js';
 import { buildWorld } from './klur-puzzles.js';
 import { createKort, stackIcon } from './kort-spel.js';
 import { createPassa } from './passa.js';
+import { createOmrostning } from './omrostning-spel.js';
+import { createStart } from './start.js';
 import { createTyck, hubButton as tyckButton } from './tyck.js';
 import { COUNTRIES, savedCountry, saveCountry, countryById, flagSvg } from './lander.js';
 import { esc } from './html.js';
@@ -17,7 +19,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
   let world = null;
   let loading = false;
   let failed = false;
-  let screen = 'hub'; // 'hub' | 'kort' | 'passa' | 'tyck'
+  let screen = 'hub'; // 'hub' | 'kort' | 'passa' | 'vote' | 'tyck'
   // Kartorna som redan har laddats, så att det går fort att byta tillbaka.
   const loaded = new Map();
 
@@ -32,7 +34,10 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
     window.scrollTo(0, 0);
   };
 
-  // Pluggkorten och Passa kartan byggs på nytt för varje land, eftersom de
+  // Startskärmen med spelarna är gemensam för sällskapsspelen.
+  const start = createStart({ app, getGeo: () => geo, soundToggle, toggleSound, toHub });
+
+  // Pluggkorten och sällskapsspelen byggs på nytt för varje land, eftersom de
   // sparar sina kort och sin match per land.
   const makeKort = () =>
     createKort({
@@ -47,8 +52,9 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       toHub,
     });
 
-  const makePassa = () =>
-    createPassa({
+  // Sällskapsspelen, med namnet på sin skärm.
+  const makeParty = () => {
+    const deps = {
       app,
       country,
       getGeo: () => geo,
@@ -60,11 +66,14 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       toggleSound,
       keepAwake,
       setScreen,
+      start,
       toHub,
-    });
+    };
+    return { passa: createPassa(deps), vote: createOmrostning(deps) };
+  };
 
   let kort = makeKort();
-  let passa = makePassa();
+  let party = makeParty();
 
   const tyck = createTyck({ app, startConfetti, setScreen, toHub });
 
@@ -91,7 +100,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       return;
     }
     // En match som pågick när appen stängdes fortsätter där den var.
-    if (world && passa.restore()) screen = 'passa';
+    if (world) screen = Object.keys(party).find((id) => party[id].restore()) ?? screen;
     render();
     changed?.();
   }
@@ -105,7 +114,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
     world = null;
     failed = false;
     kort = makeKort();
-    passa = makePassa();
+    party = makeParty();
     render();
   }
 
@@ -122,7 +131,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       return;
     }
     if (screen === 'kort') return kort.render();
-    if (screen === 'passa') return passa.render();
+    if (party[screen]) return party[screen].render();
     if (screen === 'tyck') return tyck.render();
     renderHub();
   }
@@ -156,6 +165,14 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
             <span class="game-tag">Sällskapsspel för 2–8</span>
           </span>
         </button>
+        <button type="button" class="game-card klur-card vote-card" data-act="vote">
+          <span class="game-icon">${icon.ballot(76)}</span>
+          <span class="game-text">
+            <span class="game-title">Hemlig omröstning</span>
+            <span class="game-desc">Alla svarar i smyg på samma kluring och satsar 1–3 poäng. Sedan visas allas svar.</span>
+            <span class="game-tag">Lugnt och taktiskt för 2–8</span>
+          </span>
+        </button>
         <h2 class="section-title klur-h">Plugga själv</h2>
         <button type="button" class="game-card klur-card kort" data-act="kort">
           <span class="game-icon">${stackIcon(76)}</span>
@@ -176,6 +193,12 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
     setScreen('klur-hub', 'meny');
   }
 
+  function openParty(id) {
+    screen = id;
+    party[id].open();
+    window.scrollTo(0, 0);
+  }
+
   const actions = {
     retry() {
       failed = false;
@@ -189,11 +212,8 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       kort.open();
       window.scrollTo(0, 0);
     },
-    passa() {
-      screen = 'passa';
-      passa.open();
-      window.scrollTo(0, 0);
-    },
+    passa: () => openParty('passa'),
+    vote: () => openParty('vote'),
     tyck() {
       screen = 'tyck';
       tyck.open();
@@ -202,7 +222,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
 
   app.addEventListener('click', (ev) => {
     if (!ev.target.isConnected) return;
-    if (screen === 'passa') return passa.click(ev);
+    if (party[screen]) return party[screen].click(ev);
     if (screen === 'tyck') return tyck.click(ev);
     if (screen === 'kort') return kort.click(ev);
     const t = ev.target.closest('button');
@@ -215,7 +235,7 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
     render,
     // Bakåt i webbläsaren. true = hanterat här, false = redan i menyn.
     back() {
-      if (screen === 'passa' && passa.back()) return true;
+      if (party[screen]?.back()) return true;
       if (screen === 'kort' && kort.back()) return true;
       if (screen === 'hub' || !geo) return false;
       if (screen === 'kort') kort.stop();
@@ -225,10 +245,10 @@ export function createKlur({ app, audio, flash, startConfetti, soundToggle, togg
       return true;
     },
     // Mitt i en omgång? Då ska sidan inte laddas om för en uppdatering.
-    busy: () => (screen === 'kort' && kort.busy()) || (screen === 'passa' && passa.busy()),
+    busy: () => (screen === 'kort' && kort.busy()) || !!party[screen]?.busy(),
     // I menyn? Då går bakåt ut ur appen.
     home: () => screen === 'hub' || !geo,
     // Appen göms eller stängs: en pågående match pausas och sparas.
-    sleep: () => passa.sleep(),
+    sleep: () => Object.values(party).forEach((g) => g.sleep()),
   };
 }
