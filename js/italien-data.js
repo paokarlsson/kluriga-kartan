@@ -1,5 +1,5 @@
 // Det handskrivna innehållet i Italienversionen av Kluriga kartan: orden,
-// landsdelarna, gåtor, ordmatte, gömda namn och faktakort. Kartan, floderna,
+// landsdelarna, gåtor, ordmatte och gömda namn. Kartan, floderna,
 // sjöarna och städerna ligger i data/italien.json (byggd med scripts/italien-karta.mjs).
 // Spelet är på svenska även här, men handlar om Italien.
 import { GATOR_ALLA, MONSTER } from './klur-data.js';
@@ -77,29 +77,6 @@ export const GOMDA_IT = [
 
 const ALPSJOARNA = ['Lago Maggiore', 'Comosjön', 'Iseosjön', 'Gardasjön'];
 
-// Faktakorten i Pluggkort. part: svaret är en landsdel.
-export const FAKTA_IT = [
-  { id: 'regioner', q: 'Hur många regioner har Italien?', a: '20', w: ['12', '16', '25'], e: 'Italien har 20 regioner.' },
-  { id: 'huvudstad', q: 'Vad heter Italiens huvudstad?', a: 'Rom', w: ['Milano', 'Neapel', 'Florens'], e: 'Huvudstaden är Rom, i regionen Lazio.' },
-  { id: 'milano', q: 'I vilken landsdel ligger Milano?', part: 'N', e: 'Milano ligger i Lombardiet, i Norditalien.' },
-  { id: 'neapel', q: 'I vilken landsdel ligger Neapel?', part: 'S', e: 'Neapel ligger i Kampanien, i Syditalien.' },
-  { id: 'storst', q: 'Vilken är Italiens största region?', a: 'Sicilien', w: ['Lombardiet', 'Lazio', 'Toscana'], e: 'Sicilien är störst, strax före Piemonte och Sardinien.' },
-  { id: 'minst', q: 'Vilken är Italiens minsta region?', a: 'Aostadalen', w: ['Molise', 'Ligurien', 'Umbrien'], e: 'Aostadalen, uppe bland Alperna, är den minsta regionen.' },
-  { id: 'flest', q: 'I vilken region bor flest människor?', a: 'Lombardiet', w: ['Lazio', 'Kampanien', 'Sicilien'], e: 'Flest bor i Lombardiet, där Milano ligger.' },
-  { id: 'langst', q: 'Vilken är Italiens längsta flod?', a: 'Po', w: ['Tibern', 'Arno', 'Adige'], e: 'Po rinner tvärs över Norditalien ut i Adriatiska havet.' },
-  { id: 'storsta-sjon', q: 'Vilken är Italiens största sjö?', a: 'Gardasjön', w: ['Lago Maggiore', 'Comosjön', 'Trasimenosjön'], e: 'Gardasjön är störst.' },
-  { id: 'rom-flod', q: 'Vilken flod rinner genom Rom?', a: 'Tibern', w: ['Po', 'Arno', 'Adige'], e: 'Tibern rinner genom Rom och ut i Tyrrenska havet.' },
-  { id: 'florens-flod', q: 'Vilken flod rinner genom Florens?', a: 'Arno', w: ['Tibern', 'Po', 'Piave'], e: 'Arno rinner genom Florens och Pisa.' },
-  { id: 'etna', q: 'Vad heter den stora vulkanen på Sicilien?', a: 'Etna', w: ['Vesuvius', 'Hekla', 'Fuji'], e: 'Etna är Europas högsta vulkan som fortfarande har utbrott.' },
-  { id: 'vesuvius', q: 'Vilken vulkan ligger vid Neapel?', a: 'Vesuvius', w: ['Etna', 'Hekla', 'Fuji'], e: 'Vesuvius begravde staden Pompeji för snart 2000 år sedan.' },
-  { id: 'grannar', q: 'Vilka länder gränsar till Italien på land?', a: 'Frankrike, Schweiz, Österrike och Slovenien', w: ['Frankrike, Spanien, Österrike och Kroatien', 'Schweiz, Tyskland, Österrike och Slovenien', 'Frankrike, Schweiz, Tyskland och Grekland'], e: 'Dessutom ligger San Marino och Vatikanstaten helt inne i Italien.' },
-  { id: 'vatikan', q: 'Vilket land ligger mitt inne i Rom?', a: 'Vatikanstaten', w: ['San Marino', 'Monaco', 'Malta'], e: 'Vatikanstaten är världens minsta land.' },
-  { id: 'san-marino', q: 'Vilket litet land ligger inne i Italien, mellan Emilia-Romagna och Marche?', a: 'San Marino', w: ['Monaco', 'Andorra', 'Liechtenstein'], e: 'San Marino är en av världens äldsta republiker.' },
-  { id: 'adriatiska', q: 'Vilket hav ligger mellan Italien och Kroatien?', a: 'Adriatiska havet', w: ['Tyrrenska havet', 'Joniska havet', 'Liguriska havet'], e: 'Adriatiska havet ligger öster om Italien.' },
-  { id: 'stovel', q: 'Vad liknar Italien på kartan?', a: 'En stövel', w: ['En vante', 'En fisk', 'En hatt'], e: 'En stövel som sparkar på en boll, Sicilien.' },
-  { id: 'flagga', q: 'Vilka färger har Italiens flagga?', a: 'Grönt, vitt och rött', w: ['Blått, vitt och rött', 'Grönt, gult och rött', 'Rött och vitt'], e: 'Tre lodräta fält: grönt, vitt och rött.' },
-];
-
 export const ITALIEN = {
   id: 'it',
   name: 'Italien',
@@ -114,10 +91,10 @@ export const ITALIEN = {
     vatten: { title: 'Sjöar och floder' },
     orter: { title: 'Städer' },
   },
-  topicTitles: { landskap: 'Regioner', alvar: 'Floder', fakta: 'Fakta om Italien' },
+  topicTitles: { landskap: 'Regioner', alvar: 'Floder' },
   hub: {
     tagline: 'En mobil, ett helt sällskap och 20 regioner som har fått fnatt.',
-    kort: 'Regioner, landsdelar, sjöar och floder. Kort du missar kommer snart igen.',
+    kort: 'Regioner, landsdelar, sjöar, floder och städer. Kort du missar kommer snart igen.',
     simplified: 'Regionernas gränser, floderna och sjöarna är förenklade, och de minsta öarna är borttagna.',
   },
   gator: GATOR_IT,
@@ -125,7 +102,6 @@ export const ITALIEN = {
   gomda: GOMDA_IT,
   monster: MONSTER,
   inland: INLAND_IT,
-  facts: FAKTA_IT,
   // Städerna ligger i kartdatan, eftersom deras plats räknas fram i samma projektion.
   cities: null,
   decoys: 'AEILNORST',

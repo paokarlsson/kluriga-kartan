@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildGeo, hitTest, inRings, distToRings, insideCrop, mapSvg, areaOf } from '../js/klur-map.js';
 import { buildWorld, makePuzzle, isRight, lettersOf, hiddenSpan, TYPE_IDS } from '../js/klur-puzzles.js';
-import { buildDeck, makeQuestion } from '../js/kort.js';
-import { USA, REGIONER, INLAND_USA, GATOR_USA, ORDMATTE_USA, GOMDA_USA, FAKTA_USA } from '../js/usa-data.js';
+import { buildDeck, makeQuestion, topicsFor } from '../js/kort.js';
+import { USA, REGIONER, INLAND_USA, GATOR_USA, ORDMATTE_USA, GOMDA_USA } from '../js/usa-data.js';
 import { COUNTRIES, countryById } from '../js/lander.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/usa.json', import.meta.url)));
@@ -275,7 +275,8 @@ test('städer: frågorna stämmer med kartan', () => {
 test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternativen', () => {
   const deck = buildDeck(world);
   assert.equal(deck.filter((c) => c.topic === 'landskap').length, 100);
-  assert.equal(deck.filter((c) => c.topic === 'fakta').length, FAKTA_USA.length);
+  assert.deepEqual(topicsFor(USA).map((t) => t.title), ['Delstater', 'Regioner', 'Sjöar', 'Floder', 'Städer']);
+  for (const t of topicsFor(USA)) assert.ok(deck.some((c) => c.topic === t.id), t.id);
   const rng = seeded(3);
   for (const card of deck) {
     const q = makeQuestion(world, card, rng);
@@ -285,6 +286,34 @@ test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternati
       assert.equal(q.answer.options[q.answer.correct], q.solution, card.id);
       assert.equal(new Set(q.answer.options).size, q.answer.options.length, card.id);
     } else assert.ok(insideCrop(geo.byId.get(q.answer.target), q.answer.map.crop ?? geo.view, 0.05), card.id);
+  }
+});
+
+test('stadskorten: rätt stad vid pricken och rätt delstat', () => {
+  const deck = buildDeck(world).filter((c) => c.topic === 'stader');
+  const cities = world.cities.filter((c) => c.l <= 2);
+  assert.equal(deck.filter((c) => c.kind === 'prick').length, cities.length);
+  // Delstaten hörs på namnet i de här fyra, så de har bara pricken.
+  const noLand = cities.filter((c) => !deck.some((d) => d.id === `stad:${c.id}`)).map((c) => c.id);
+  assert.deepEqual(noLand.sort(), ['Indianapolis', 'Kansas City', 'New York City', 'Oklahoma City']);
+  const rng = seeded(4);
+  for (let round = 0; round < 20; round++) {
+    for (const card of deck) {
+      const city = world.cities.find((c) => c.id === card.item);
+      const q = makeQuestion(world, card, rng);
+      const map = q.show ?? q.answer.map;
+      const [x, y, w, h] = map.crop;
+      assert.ok(city.at[0] > x && city.at[0] < x + w && city.at[1] > y && city.at[1] < y + h, card.id);
+      if (card.kind === 'prick') {
+        assert.deepEqual(map.pin, city.at);
+        assert.equal(q.solution, city.id);
+        assert.equal(q.answer.options.length, 4, card.id);
+      } else {
+        assert.equal(q.solution, city.in[0]);
+        assert.ok(isRight(q, city.in[0]));
+        assert.ok(!map.pin && !map.labels, 'frågan avslöjar inte svaret');
+      }
+    }
   }
 });
 

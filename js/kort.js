@@ -1,5 +1,5 @@
 // Pluggkorten: frågekort om det som står på papprena om Sverige (landskapen,
-// landsdelarna, sjöarna, älvarna och lite fakta), och schemat som bestämmer
+// landsdelarna, sjöarna, älvarna) och om städerna, och schemat som bestämmer
 // när ett kort kommer tillbaka. Inget här rör DOM, så allt går att testa i Node.
 //
 // Varje kort har ett fast id, till exempel "peka:Jämtland" eller "namn:Vänern".
@@ -14,10 +14,10 @@ export const TOPICS = [
   { id: 'landsdelar', title: 'Landsdelar', color: '#9fe3ff' },
   { id: 'sjoar', title: 'Sjöar', color: 'var(--mint)' },
   { id: 'alvar', title: 'Älvar', color: 'var(--lilac)' },
-  { id: 'fakta', title: 'Fakta om Sverige', color: '#ffa94d' },
+  { id: 'stader', title: 'Städer', color: '#ffa94d' },
 ];
 
-// Ämnena med landets egna titlar (Delstater, Regioner, Floder, Fakta om USA).
+// Ämnena med landets egna titlar (Delstater, Regioner, Floder).
 export const topicsFor = (c) => TOPICS.map((t) => ({ ...t, title: c?.topicTitles?.[t.id] ?? t.title }));
 
 const partChoice = (c, part) => ({ kind: 'choice', options: c.parts.map((p) => c.partNames[p]), correct: c.parts.indexOf(part) });
@@ -26,60 +26,6 @@ function choice(rng, correct, wrong) {
   const options = shuffle(rng, [correct, ...wrong]);
   return { kind: 'choice', options, correct: options.indexOf(correct) };
 }
-
-// Kommunens uppgifter enligt boken, och sådant som staten sköter.
-const KOMMUN_GOR = ['Förskola och skola', 'Äldrevård', 'Vatten och avlopp', 'Idrottsplatser', 'Bibliotek'];
-const KOMMUN_GOR_INTE = ['Försvaret', 'Polisen', 'Tullen', 'Kungahuset'];
-
-// Faktakorten. a är rätt svar och w de fel svaren. part: svaret är en
-// landsdel, och då är alternativen alltid Götaland, Svealand och Norrland.
-export const FACTS = [
-  { id: 'landsdelar', q: 'Hur många landsdelar delas Sverige in i?', a: '3', w: ['2', '4', '5'], e: 'Tre landsdelar: Götaland, Svealand och Norrland.' },
-  { id: 'soder', q: 'Vilken landsdel ligger längst i söder?', part: 'G', e: 'Götaland ligger längst i söder.' },
-  { id: 'mitten', q: 'Vilken landsdel ligger i mitten?', part: 'S', e: 'Svealand heter den mellersta landsdelen.' },
-  { id: 'norr', q: 'Vilken landsdel ligger längst i norr?', part: 'N', e: 'Den nordligaste delen kallas för Norrland.' },
-  { id: 'halften', q: 'I vilken landsdel bor nästan hälften av alla människor i Sverige?', part: 'G', e: 'I Götaland bor nästan hälften av alla människor i Sverige.' },
-  { id: 'glest', q: 'Vilken landsdel är stor, men där bor inte så många människor?', part: 'N', e: 'Norrland är stort, men där bor inte så många människor.' },
-  { id: 'stockholm', q: 'I vilken landsdel ligger Stockholm?', part: 'S', e: 'Sveriges huvudstad Stockholm ligger i Svealand.' },
-  { id: 'huvudstad', q: 'Vad heter Sveriges huvudstad?', a: 'Stockholm', w: ['Göteborg', 'Uppsala', 'Malmö'], e: 'Stockholm är Sveriges huvudstad.' },
-  {
-    id: 'vad-huvudstad',
-    q: 'Vad är en huvudstad?',
-    a: 'Orten där de som styr landet finns',
-    w: ['Den äldsta staden i ett land', 'Staden som ligger mitt i landet', 'Den största staden i ett landskap'],
-    e: 'Huvudstad är den ort i ett land där de som styr finns.',
-  },
-  { id: 'landskap', q: 'Hur många landskap finns det i Sverige?', a: '25', w: ['15', '21', '30'], e: 'Sverige brukar delas in i 25 landskap.' },
-  { id: 'kommuner', q: 'Hur många kommuner finns det i Sverige?', a: '290', w: ['25', '120', '450'], e: 'Det finns 290 kommuner i Sverige.' },
-  {
-    id: 'forr',
-    q: 'Vad var landskapen för länge sedan, innan Sverige blev ett land?',
-    a: 'Små egna länder med egna lagar',
-    w: ['Kommuner som skötte skolorna', 'Stora skogar där ingen bodde', 'Öar ute i havet'],
-    e: 'För länge sedan var landskapen som små egna länder med egna lagar. Så är det inte längre.',
-  },
-  {
-    id: 'nu',
-    q: 'Vad använder vi landskapen till i dag?',
-    a: 'Att berätta var en plats ligger och varifrån vi kommer',
-    w: ['Att stifta egna lagar', 'Att välja en egen kung', 'Att sköta skolor och bibliotek'],
-    e: 'Vi använder landskapen när vi berättar var en plats ligger och varifrån vi kommer. "Jag bor i Småland."',
-  },
-  {
-    id: 'kommun-sköter',
-    q: 'Vad av det här sköter kommunen?',
-    a: KOMMUN_GOR,
-    w: KOMMUN_GOR_INTE,
-    e: 'Kommunen sköter till exempel förskola, skola, äldrevård, vatten och avlopp, idrottsplatser och bibliotek.',
-  },
-  {
-    id: 'kommun-storlek',
-    q: 'Vad stämmer om kommunerna?',
-    a: 'De är olika stora och kan ha flera tätorter',
-    w: ['Alla kommuner är lika stora', 'Varje kommun har bara en tätort', 'Det finns en kommun i varje landskap'],
-    e: 'Kommunerna är olika stora, och i en och samma kommun kan det ligga flera tätorter.',
-  },
-];
 
 // Alla kort. item är saken kortet handlar om. Två kort om samma sak visas
 // inte tätt efter varandra, för då ger det ena bort svaret på det andra.
@@ -102,9 +48,17 @@ export function buildDeck(world) {
     add('alvar', 'namn', id);
     add('alvar', 'peka', id);
   }
-  for (const f of world.c.facts ?? FACTS) add('fakta', 'fakta', f.id);
+  for (const city of cardCities(world)) {
+    const easy = city.l === 1;
+    add('stader', 'prick', city.id, { easy });
+    // I vilken delstat ligger Oklahoma City? Det hörs på namnet.
+    if (!world.landskap.some((id) => city.id.includes(id))) add('stader', 'stad', city.id, { easy });
+  }
   return deck;
 }
+
+// Städerna med kort: de stora och de ganska kända, inte de minsta.
+const cardCities = (world) => world.cities.filter((x) => x.l <= 2);
 
 // ---------- Frågorna ----------
 
@@ -156,6 +110,50 @@ function nearWater(world, rng, id) {
   return shuffle(rng, pool.sort((a, b) => gap(a) - gap(b)).slice(0, 5)).slice(0, 3);
 }
 
+// Troliga felsvar för en stad: de närmaste i samma region, men inte så nära att
+// prickarna nästan täcker varandra.
+const TOO_CLOSE = 25;
+function nearCities(world, rng, city) {
+  const dist = (x) => Math.hypot(x.at[0] - city.at[0], x.at[1] - city.at[1]);
+  const pool = cardCities(world).filter((x) => x.part === city.part && dist(x) >= TOO_CLOSE);
+  return shuffle(rng, pool.sort((a, b) => dist(a) - dist(b)).slice(0, 5)).slice(0, 3).map((x) => x.id);
+}
+
+// Ett kort om en stad: vilken stad är pricken, eller i vilken delstat ligger den?
+function cityQuestion(world, card, rng) {
+  const c = world.c;
+  const city = world.cities.find((x) => x.id === card.item);
+  const [land] = city.in;
+  const many = city.in.length > 1; // Stockholm och Göteborg ligger i två landskap
+  // Alaska och Hawaii ligger i egna rutor, och då visas hela kartan.
+  const crop = city.inset ? world.geo.view : partCrop(world.geo, city.part);
+  const fontSize = fontFor(crop, 300, 16);
+  const base = { ...FLAT, crop, plain: true };
+  // Namnet står ovanför pricken.
+  const facit = { ...base, classes: Object.fromEntries(city.in.map((id) => [id, 'right'])), pin: city.at, labels: [{ text: city.id, at: [city.at[0], city.at[1] - Math.max(crop[2], crop[3]) * 0.03 - fontSize * 0.8] }], fontSize };
+  const lands = city.in.join(' och ');
+  const explain = `${city.id} ligger ${world.info.get(land).island ? 'på' : 'i'} ${lands}.`;
+  if (card.kind === 'prick') {
+    return {
+      ask: `${c.words.city.which} ligger vid pricken?`,
+      show: { ...base, pin: city.at },
+      answer: choice(rng, city.id, nearCities(world, rng, city)),
+      solution: city.id,
+      explain,
+      shown: facit,
+    };
+  }
+  const word = c.words.landskap;
+  return {
+    ask: `I ${word.which.toLocaleLowerCase('sv')} ligger ${city.id}? Tryck på ${word.the}.`,
+    show: null,
+    answer: { kind: 'map', pick: 'landskap', target: land, ...(many && { accept: city.in }), map: base },
+    solution: lands,
+    explain,
+    reveal: { map: facit },
+  };
+}
+
 // Frågan på ett kort, i samma form som kluringarna, så att den ritas och
 // rättas på samma sätt:
 //   ask       frågan
@@ -169,18 +167,7 @@ export function makeQuestion(world, card, rng = Math.random) {
   const geo = world.geo;
   const c = world.c;
   const id = card.item;
-  if (card.kind === 'fakta') {
-    const f = (c.facts ?? FACTS).find((x) => x.id === id);
-    const a = Array.isArray(f.a) ? pick(rng, f.a) : f.a;
-    const w = f.part ? null : shuffle(rng, f.w).slice(0, 3);
-    return {
-      ask: f.q,
-      show: null,
-      answer: f.part ? partChoice(c, f.part) : choice(rng, a, w),
-      solution: f.part ? c.partNames[f.part] : a,
-      explain: f.e,
-    };
-  }
+  if (card.topic === 'stader') return cityQuestion(world, card, rng);
   if (card.kind === 'omrade') return partQuestion(world, id);
   if (card.kind === 'grans') return borderQuestion(world, id.split('-'));
   if (card.kind === 'del') {
