@@ -4,7 +4,7 @@
 import { HURRA, AJDA } from './klur-data.js';
 import { mapSvg } from './klur-map.js';
 import { isRight } from './klur-puzzles.js';
-import { answerHtml, verdictHtml, facitMapHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
+import { answerHtml, verdictHtml, closeMapHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
 import { TOPICS, topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
 import { esc } from './html.js';
 import { pick } from './random.js';
@@ -101,7 +101,9 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
   }
 
   function stageMap(card, q, revealed) {
-    if (revealed && q.shown && card.kind === 'namn') return facitMapHtml(getGeo(), q.shown, card.item, { cls: 'kort-show' });
+    // Ett litet landskap syns ändå när det är markerat, men inte en liten sjö.
+    const focus = card.kind === 'namn' && (revealed || card.topic !== 'landskap');
+    if (focus) return closeMapHtml(getGeo(), revealed ? q.shown : q.show, card.item, { asking: !revealed, cls: 'kort-show' });
     const map = (revealed && q.shown) || q.show;
     if (!map) return '';
     const crop = map.crop ?? getGeo().view;
@@ -136,8 +138,8 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
         }</div>
       </section>`;
     setScreen(revealed ? (run.right ? 'klur-right' : 'klur-wrong') : 'klur-play', null);
-    if (revealed) startZoom(app, q);
-    else paintInput(geo, app, q, run.input);
+    startZoom(app, q);
+    if (!revealed) paintInput(geo, app, q, run.input);
   }
 
   function summaryHtml() {

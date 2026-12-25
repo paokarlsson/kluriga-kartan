@@ -38,10 +38,10 @@ const mapShape = (geo, map) => {
   return ratio > 1.7 ? 'tallmap' : ratio > 1.25 ? 'highmap' : '';
 };
 
-// Kartan i facit, inzoomad om det rätta är litet. startZoom() börjar då med
+// Kartan med det som frågan eller facit pekar ut, inzoomad om det är litet. startZoom() börjar då med
 // hela utsnittet (data-from) och zoomar in, så att man ser var i landet det är.
-export function facitMapHtml(geo, map, id, { given = [], keepAll = false, cls = '' } = {}) {
-  const close = closeUp(geo, map, id, given, keepAll);
+export function closeMapHtml(geo, map, id, { given = [], keepAll, asking, cls = '' } = {}) {
+  const close = closeUp(geo, map, id, given, { keepAll, asking });
   const from = close.from ? ` data-from="${close.from.join(' ')}"` : '';
   return `<div class="klur-mapbox ${cls} ${mapShape(geo, map)}"${from}>${mapSvg(geo, close.map)}</div>`;
 }
@@ -79,6 +79,7 @@ function showHtml(geo, p, revealed, twist) {
     const rings = s.ids ? s.ids.map((id) => geo.byId.get(id).rings) : geo.byId.get(s.id).rings;
     return `<div class="silhouette-sticker klur-shape">${shapeSvg(rings, { rot: s.rot, flip: s.flip })}</div>`;
   }
+  if (s.kind === 'map' && s.focus) return closeMapHtml(geo, s.map, s.focus, { asking: !revealed, cls: 'square' });
   if (s.kind === 'map') return `<div class="klur-mapbox square">${mapSvg(geo, s.map)}</div>`;
   return '';
 }
@@ -120,7 +121,7 @@ export function answerHtml(geo, p, { lock = true } = {}) {
       </div>`;
   }
   return `
-    <div class="klur-mapbox klur-pick ${mapShape(geo, a.map)}">${mapSvg(geo, a.map)}</div>
+    <div class="klur-mapbox klur-pick ${mapShape(geo, a.map)}">${mapSvg(geo, { ...a.map, findLakes: a.pick === 'lake' })}</div>
     ${lock ? '<button type="button" class="btn big lock" data-act="lock" disabled></button>' : ''}`;
 }
 
@@ -135,7 +136,7 @@ export function verdictHtml(geo, p, { right, verdict, given = null }) {
     // I Hemlig omröstning är given en lista med allas fel, och alla ska synas.
     extra =
       a.kind === 'map'
-        ? facitMapHtml(geo, map, a.target, { given: [].concat(given ?? []), keepAll: Array.isArray(given) })
+        ? closeMapHtml(geo, map, a.target, { given: [].concat(given ?? []), keepAll: Array.isArray(given) })
         : `<div class="klur-mapbox ${mapShape(geo, map)}">${mapSvg(geo, map)}</div>`;
   }
   return `
@@ -147,8 +148,8 @@ export function verdictHtml(geo, p, { right, verdict, given = null }) {
     </div>`;
 }
 
-// Zoomar kartan i facit: ut från utsnittet till översikten i Zoomen, och in
-// till det rätta när det är litet.
+// Zoomar kartan: ut från utsnittet till översikten i Zoomens facit, och in
+// till det som pekas ut när det är litet.
 export function startZoom(root, p) {
   const out = p.reveal?.zoom && root.querySelector('.zoomout svg');
   if (out) animateView(out, p.reveal.from, p.reveal.map.crop);

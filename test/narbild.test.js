@@ -39,6 +39,20 @@ for (const [land, geo] of Object.entries(geos)) {
   });
 }
 
+test('även den minsta sjön blir synlig i facit, men frågan zoomar högst fyra gånger', () => {
+  for (const geo of Object.values(geos)) {
+    const world = buildWorld(geo);
+    for (const card of buildDeck(world).filter((c) => c.kind === 'namn' && c.topic !== 'landskap')) {
+      const q = makeQuestion(world, card, () => 0.5);
+      const [x0, y0, x1, y1] = geo.byId.get(card.item).box;
+      const facit = closeUp(geo, q.shown, card.item).map.crop;
+      assert.ok(Math.max((x1 - x0) / facit[2], (y1 - y0) / facit[3]) >= 0.18 - 1e-6, card.id);
+      const ask = closeUp(geo, q.show, card.item, [], { asking: true }).map.crop;
+      assert.ok(ask[2] >= q.show.crop[2] / 4 - 1e-6, card.id);
+    }
+  }
+});
+
 test('stora landskap zoomas inte', () => {
   const map = { labels: [] };
   assert.equal(closeUp(geos.us, map, 'Texas').map, map);
@@ -55,7 +69,7 @@ test('felsvaret kommer med i närbilden om det ligger nära', () => {
   assert.ok(holds(closeUp(geo, map, 'Massachusetts', ['New Jersey']).map.crop, 'New Jersey'));
   assert.ok(closeUp(geo, map, 'Massachusetts', ['Arkansas']).from);
   // Hemlig omröstning: allas svar ska synas, så då zoomas inget bort.
-  const all = closeUp(geo, map, 'Massachusetts', ['Arkansas'], true);
+  const all = closeUp(geo, map, 'Massachusetts', ['Arkansas'], { keepAll: true });
   assert.equal(all.from, null);
   assert.deepEqual(all.map.crop, geo.view);
 });
