@@ -121,7 +121,6 @@ export const USA = {
   gomda: GOMDA_USA,
   monster: MONSTER,
   inland: INLAND_USA,
-  cityCards: true, // kort om städer i Pluggkort, i stället för fakta
   // Städerna ligger i kartdatan, eftersom deras plats räknas fram i samma projektion.
   cities: null,
   decoys: 'AEILNORST',

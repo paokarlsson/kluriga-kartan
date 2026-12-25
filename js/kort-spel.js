@@ -5,7 +5,7 @@ import { HURRA, AJDA } from './klur-data.js';
 import { mapSvg } from './klur-map.js';
 import { isRight } from './klur-puzzles.js';
 import { answerHtml, verdictHtml, closeMapHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
-import { topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
+import { TOPICS, topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
 import { esc } from './html.js';
 import { pick } from './random.js';
 import { vibrate } from './audio.js';
@@ -16,16 +16,14 @@ const STORE = 'kluriga-kartan:kort';
 const ROUND = 20; // kort mellan pauserna
 const GUARD_MS = 450; // spärr så att ett dubbeltryck inte hoppar över facit
 
-// all: landets ämnen. USA hade fakta där städerna är nu, så den som hade valt
-// fakta får städerna i stället.
-function load(store, all) {
+// Förut fanns ämnet fakta där städerna är nu. Den som hade valt det får städerna.
+function load(store) {
   try {
     const s = JSON.parse(localStorage.getItem(store)) ?? {};
-    const has = (id) => all.some((x) => x.id === id);
-    const topics = (s.topics ?? []).map((t) => (t === 'fakta' && !has(t) ? 'stader' : t)).filter(has);
-    return { cards: s.cards ?? {}, topics: topics.length ? topics : all.map((t) => t.id) };
+    const topics = (s.topics ?? []).map((t) => (t === 'fakta' ? 'stader' : t)).filter((t) => TOPICS.some((x) => x.id === t));
+    return { cards: s.cards ?? {}, topics: topics.length ? topics : TOPICS.map((t) => t.id) };
   } catch {
-    return { cards: {}, topics: all.map((t) => t.id) };
+    return { cards: {}, topics: TOPICS.map((t) => t.id) };
   }
 }
 
@@ -45,7 +43,7 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
   const rng = Math.random;
   const store = STORE + (country?.store ?? '');
   const titled = topicsFor(country);
-  const save = load(store, titled);
+  const save = load(store);
   let deck = null;
   let view = 'start'; // 'start' | 'play' | 'paus' | 'klart'
   let session = null;

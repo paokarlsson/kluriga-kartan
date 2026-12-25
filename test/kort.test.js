@@ -5,8 +5,7 @@ import { buildGeo, hitTest, insideCrop } from '../js/klur-map.js';
 import { buildWorld, isRight } from '../js/klur-puzzles.js';
 import { PART_NAMES } from '../js/klur-data.js';
 import {
-  topicsFor,
-  FACTS,
+  TOPICS,
   buildDeck,
   makeQuestion,
   grade,
@@ -49,8 +48,9 @@ test('det finns kort om allt på papprena', () => {
     for (const k of ['namn', 'peka']) assert.ok(ids.has(`${k}:${it.id}`), `${k}:${it.id}`);
   }
   // Tre landsdelar och två gränser: Götaland–Svealand och Svealand–Norrland.
-  assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + 3 + 2 + FACTS.length);
-  for (const t of topicsFor(null)) assert.ok(deck.some((c) => c.topic === t.id), t.id);
+  const cities = world.cities.filter((c) => c.l <= 2).length;
+  assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + 3 + 2 + cities * 2);
+  for (const t of TOPICS) assert.ok(deck.some((c) => c.topic === t.id), t.id);
 });
 
 test('varje fråga har exakt ett rätt svar', () => {
@@ -70,6 +70,11 @@ test('varje fråga har exakt ett rätt svar', () => {
         if (a.accept) {
           assert.ok(a.accept.length >= 2 && a.accept.every((x) => isRight(q, x)), card.id);
           assert.ok(geo.landskap.some((l) => !isRight(q, l.id)), card.id);
+          continue;
+        }
+        if (card.kind === 'stad') {
+          assert.equal(a.target, world.cities.find((c) => c.id === card.item).in[0]);
+          assert.ok(isRight(q, a.target));
           continue;
         }
         assert.equal(a.target, card.item);
@@ -131,10 +136,27 @@ test('landsdelarna stämmer med kartan och boken', () => {
   assert.equal(part('Gotland'), 'Götaland');
 });
 
+test('Stockholm och Göteborg ligger i två landskap, och båda är rätt', () => {
+  const q = makeQuestion(world, deck.find((c) => c.id === 'stad:Stockholm'));
+  assert.ok(isRight(q, 'Uppland') && isRight(q, 'Södermanland') && !isRight(q, 'Västmanland'));
+  assert.equal(q.explain, 'Stockholm ligger i Uppland och Södermanland.');
+  assert.equal(makeQuestion(world, deck.find((c) => c.id === 'stad:Visby')).explain, 'Visby ligger på Gotland.');
+});
+
+test('stadskorten: pricken syns och har fyra alternativ', () => {
+  for (const card of deck.filter((c) => c.kind === 'prick')) {
+    const q = makeQuestion(world, card, seeded(6));
+    const [x, y] = q.show.pin;
+    const [cx, cy, w, h] = q.show.crop;
+    assert.ok(x > cx && x < cx + w && y > cy && y < cy + h, card.id);
+    assert.equal(q.answer.options.length, 4, card.id);
+  }
+});
+
 // ---------- Schemat ----------
 
 test('de enklare korten kommer före de andra nya korten i ämnet', () => {
-  const easy = deck.filter((c) => c.easy).map((c) => c.id);
+  const easy = deck.filter((c) => c.easy && c.topic === 'landsdelar').map((c) => c.id);
   assert.deepEqual(easy.length, 5);
   const shown = play({}, newSession(['landsdelar']), 60, () => true);
   const order = [...new Set(shown)];
@@ -186,14 +208,14 @@ test('ett nytt kort kommer en gång till samma omgång, sedan i morgon', () => {
 
 test('aldrig fler än fem kort att lära sig åt gången, och syskonkort hålls isär', () => {
   const cards = {};
-  const s = newSession(topicsFor(null).map((t) => t.id));
+  const s = newSession(TOPICS.map((t) => t.id));
   const rng = seeded(9);
   const shown = play(cards, s, 200, () => rng() < 0.6, 0, rng);
   assert.equal(shown.length, 200);
   for (let i = 1; i < shown.length; i++) assert.notEqual(shown[i], shown[i - 1], 'samma kort två gånger i rad');
   // Räkna kort i inlärning efter varje steg.
   const replay = {};
-  const s2 = newSession(topicsFor(null).map((t) => t.id));
+  const s2 = newSession(TOPICS.map((t) => t.id));
   const rng2 = seeded(9);
   const r2 = seeded(3);
   for (let i = 0; i < 200; i++) {

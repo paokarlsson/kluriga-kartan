@@ -119,7 +119,7 @@ trappan kluringarna ligger:
 ## Pluggkort
 
 Frågekort med spaced repetition, gjorda efter skolans papper om Sveriges
-landskap, landsdelar, sjöar och älvar (PULS SO åk 4). 141 kort i fem ämnen,
+landskap, landsdelar, sjöar och älvar (PULS SO åk 4), och om städerna. 212 kort i fem ämnen,
 som kryssas i på startskärmen:
 
 | Ämne | Kort |
@@ -128,12 +128,12 @@ som kryssas i på startskärmen:
 | Landsdelar | Peka ut ett landskap på gränsen mellan Götaland och Svealand. Var ligger Svealand? I vilken landsdel ligger Gästrikland? (2 + 3 + 25) |
 | Sjöar | Var ligger Siljan? Tryck på sjön. Vilken sjö är markerad? (9 + 9) |
 | Älvar | Var rinner Ljusnan? Tryck på älven. Vilken älv är markerad? (14 + 14) |
-| Fakta om Sverige | Landsdelarna, huvudstaden, 25 landskap och 290 kommuner (15) |
+| Städer | Vilken ort ligger vid pricken? I vilket landskap ligger Umeå? Tryck på landskapet. (43 + 43) |
 
-USA har samma ämnen med egna namn, men **Städer** i stället för fakta: Vilken stad
-ligger vid pricken? I vilken delstat ligger Denver? Tryck på delstaten. Det är de 40
-mest kända städerna (40 + 36), och de största kommer först. Hörs delstaten på namnet
-(Oklahoma City) finns bara kortet med pricken. Italien har fakta, som Sverige.
+USA (275 kort) och Italien (159) har samma ämnen med egna namn. Städerna är de
+största och ganska kända (l 1 och 2 i datan), och de största kommer först. Hörs
+delstaten på namnet (Oklahoma City) finns bara kortet med pricken. Stockholm och
+Göteborg ligger i två landskap, och då är båda rätt.
 
 När man ska välja finns fyra alternativ (tre när svaret är en landsdel). Felsvaren
 är troliga: grannlandskap och landskap som ligger nära, eller sjöar och älvar som

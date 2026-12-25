@@ -277,7 +277,6 @@ test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternati
   assert.equal(deck.filter((c) => c.topic === 'landskap').length, 100);
   assert.deepEqual(topicsFor(USA).map((t) => t.title), ['Delstater', 'Regioner', 'Sjöar', 'Floder', 'Städer']);
   for (const t of topicsFor(USA)) assert.ok(deck.some((c) => c.topic === t.id), t.id);
-  assert.ok(!deck.some((c) => c.topic === 'fakta'));
   const rng = seeded(3);
   for (const card of deck) {
     const q = makeQuestion(world, card, rng);

@@ -305,7 +305,7 @@ export const SVERIGE = {
   topicTitles: {},
   hub: {
     tagline: 'En mobil, ett helt sällskap och en karta som har fått fnatt.',
-    kort: 'Landskap, landsdelar, sjöar och älvar. Kort du missar kommer snart igen.',
+    kort: 'Landskap, landsdelar, sjöar, älvar och städer. Kort du missar kommer snart igen.',
     simplified: 'Landskapens gränser, älvarna och sjöarna är förenklade.',
   },
   gator: GATOR,

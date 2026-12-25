@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { buildGeo, hitTest, inRings, distToRings, insideCrop, mapSvg, areaOf } from '../js/klur-map.js';
 import { buildWorld, makePuzzle, isRight, lettersOf, hiddenSpan, TYPE_IDS } from '../js/klur-puzzles.js';
 import { buildDeck, makeQuestion } from '../js/kort.js';
-import { ITALIEN, LANDSDELAR_IT, INLAND_IT, GATOR_IT, ORDMATTE_IT, GOMDA_IT, FAKTA_IT } from '../js/italien-data.js';
+import { ITALIEN, LANDSDELAR_IT, INLAND_IT, GATOR_IT, ORDMATTE_IT, GOMDA_IT } from '../js/italien-data.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/italien.json', import.meta.url)));
 const geo = buildGeo(data, ITALIEN);
@@ -286,7 +286,7 @@ test('städer: frågorna stämmer med kartan', () => {
 test('pluggkorten om Italien: alla kort ger en fråga med rätt svar bland alternativen', () => {
   const deck = buildDeck(world);
   assert.equal(deck.filter((c) => c.topic === 'landskap').length, 40);
-  assert.equal(deck.filter((c) => c.topic === 'fakta').length, FAKTA_IT.length);
+  assert.equal(deck.filter((c) => c.kind === 'prick').length, world.cities.filter((c) => c.l <= 2).length);
   const rng = seeded(3);
   for (const card of deck) {
     const q = makeQuestion(world, card, rng);
