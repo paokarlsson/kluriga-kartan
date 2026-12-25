@@ -7,7 +7,7 @@
 // alternativen och deras ordning varierar.
 import { pick, shuffle } from './random.js';
 import { inRings, partCrop } from './klur-map.js';
-import { lakeTapCrop, partPairs, borderQuestion, partQuestion } from './klur-puzzles.js';
+import { lakeTapCrop, zoneCrop, partPairs, borderQuestion, partQuestion } from './klur-puzzles.js';
 
 export const TOPICS = [
   { id: 'landskap', title: 'Landskap', color: 'var(--sun)' },
@@ -89,7 +89,7 @@ function landCrop(world, id) {
   const geo = world.geo;
   const [x0, y0, x1, y1] = geo.byId.get(id).box;
   if (Math.max(x1 - x0, y1 - y0) >= Math.max(geo.view[2], geo.view[3]) * 0.035) return geo.view;
-  return partCrop(geo, geo.byId.get(id).part);
+  return zoneCrop(world, world.info.get(id).zone);
 }
 
 // Troliga felsvar: grannarna och de landskap som ligger närmast.
@@ -115,7 +115,7 @@ function nearWater(world, rng, id) {
 const TOO_CLOSE = 25;
 function nearCities(world, rng, city) {
   const dist = (x) => Math.hypot(x.at[0] - city.at[0], x.at[1] - city.at[1]);
-  const pool = cardCities(world).filter((x) => x.part === city.part && dist(x) >= TOO_CLOSE);
+  const pool = cardCities(world).filter((x) => x.zone === city.zone && dist(x) >= TOO_CLOSE);
   return shuffle(rng, pool.sort((a, b) => dist(a) - dist(b)).slice(0, 5)).slice(0, 3).map((x) => x.id);
 }
 
@@ -126,7 +126,7 @@ function cityQuestion(world, card, rng) {
   const [land] = city.in;
   const many = city.in.length > 1; // Stockholm och Göteborg ligger i två landskap
   // Alaska och Hawaii ligger i egna rutor, och då visas hela kartan.
-  const crop = city.inset ? world.geo.view : partCrop(world.geo, city.part);
+  const crop = city.inset ? world.geo.view : zoneCrop(world, city.zone);
   const fontSize = fontFor(crop, 300, 16);
   const base = { ...FLAT, crop, plain: true };
   // Namnet står ovanför pricken.
@@ -174,7 +174,7 @@ export function makeQuestion(world, card, rng = Math.random) {
     const part = geo.byId.get(id).part;
     const parts = c.parts.map((p) => {
       const [x, y, w, h] = partCrop(geo, p);
-      return { text: c.partNames[p], at: [x + w / 2, y + h / 2], cls: 'part' };
+      return { text: (c.partShort ?? c.partNames)[p], at: [x + w / 2, y + h / 2], cls: 'part' };
     });
     const fills = Object.fromEntries(geo.landskap.map((l) => [l.id, c.partFill[l.part]]));
     return {
@@ -182,7 +182,7 @@ export function makeQuestion(world, card, rng = Math.random) {
       show: null,
       answer: partChoice(c, part),
       solution: c.partNames[part],
-      explain: `${id} ligger i ${c.partNames[part]}.`,
+      explain: `${id} ligger ${c.partIn?.[part] ?? `i ${c.partNames[part]}`}.`,
       shown: { ...FLAT, fills, classes: { [id]: 'mark' }, labels: parts, fontSize: fontFor(geo.view, 360, 15) },
     };
   }

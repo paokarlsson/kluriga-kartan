@@ -315,8 +315,9 @@ p {
   background: var(--sun);
 }
 
-/* Tre alternativ: det sista står ensamt på sin rad. */
-.answers.n3 .answer:last-child {
+/* Tre eller fem alternativ: det sista står ensamt på sin rad. */
+.answers.n3 .answer:last-child,
+.answers.n5 .answer:last-child {
   grid-column: 1 / -1;
 }
 

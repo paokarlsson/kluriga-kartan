@@ -33,13 +33,13 @@ const others = (p) => p.answer.options.filter((o) => o !== p.solution);
 
 // ---------- Kartan ----------
 
-test('Italien har 20 regioner i tre landsdelar, 12 floder och 7 sjöar', () => {
+test('Italien har 20 regioner i fem landsdelar, 12 floder och 7 sjöar', () => {
   assert.equal(geo.landskap.length, 20);
   assert.equal(geo.rivers.length, 12);
   assert.equal(geo.lakes.length, 7);
   assert.equal(new Set(names).size, 39);
   const count = (p) => geo.landskap.filter((l) => l.part === p).length;
-  assert.deepEqual(ITALIEN.parts.map(count), [8, 4, 8]);
+  assert.deepEqual(ITALIEN.parts.map(count), [4, 4, 4, 6, 2]);
   assert.deepEqual(geo.landskap.filter((l) => world.info.get(l.id).island).map((l) => l.id).sort(), ['Sardinien', 'Sicilien']);
   assert.ok(!geo.landskap.some((l) => l.inset));
 });
@@ -121,9 +121,9 @@ test('varje sort ger uppgifter med exakt ett rätt svar på alla nivåer', () =>
       // Inga svenska eller amerikanska ord för kartans saker i Italien.
       assert.ok(!/(^|[^a-zåäö])(landskap|älv|delstat|Götaland|Norrland)/i.test(p.ask + ' ' + p.explain), `${where} / ${p.explain}`);
       if (a.kind === 'choice') {
-        // Tre alternativ när svaret är en av de tre landsdelarna.
+        // Fem alternativ när svaret är en av de fem landsdelarna.
         const n = a.options.length;
-        assert.ok(n === 4 || (n === 3 && Object.values(LANDSDELAR_IT).includes(p.solution)), `${where} ${a.options}`);
+        assert.ok(n === 4 || (n === 5 && Object.values(LANDSDELAR_IT).includes(p.solution)), `${where} ${a.options}`);
         assert.equal(a.options.length, n, where);
         assert.equal(new Set(a.options).size, n, `${where} ${a.options}`);
         assert.equal(a.options[a.correct], p.solution, where);
@@ -200,7 +200,7 @@ function matches(clue) {
   const L = geo.landskap;
   const len = (l) => lettersOf(l.id).length;
   const rules = [
-    [/^Jag ligger i (.+)\.$/, (m) => (l) => PART[m[1]] === l.part],
+    [/^Jag ligger (?:i|på) (.+)\.$/, (m) => (l) => PART[m[1]] === l.part],
     [/^Jag är en ö\.$/, () => (l) => l.neighbors.length === 0],
     [/^Jag gränsar till (.+)\.$/, (m) => (l) => l.neighbors.includes(m[1])],
     [/^Jag gränsar inte till någon annan region\.$/, () => (l) => l.neighbors.length === 0],
@@ -251,6 +251,33 @@ test('udda fågeln: regeln i förklaringen stämmer med kartan', () => {
 });
 
 // ---------- Landsdelar och städer ----------
+
+test('landsdelarna är Istats fem', () => {
+  const of = Object.fromEntries(ITALIEN.parts.map((p) => [p, geo.landskap.filter((l) => l.part === p).map((l) => l.id).sort()]));
+  assert.deepEqual(of, {
+    NW: ['Aostadalen', 'Ligurien', 'Lombardiet', 'Piemonte'],
+    NE: ['Emilia-Romagna', 'Friuli-Venezia Giulia', 'Trentino-Sydtyrolen', 'Venetien'],
+    C: ['Lazio', 'Marche', 'Toscana', 'Umbrien'],
+    S: ['Abruzzo', 'Apulien', 'Basilicata', 'Kalabrien', 'Kampanien', 'Molise'],
+    I: ['Sardinien', 'Sicilien'],
+  });
+  for (const p of ITALIEN.parts) for (const k of ['partNames', 'partShort', 'partOf', 'partFill', 'zones']) assert.ok(ITALIEN[k][p], `${k}.${p}`);
+  const grans = buildDeck(world).filter((c) => c.kind === 'grans').map((c) => c.item);
+  assert.deepEqual(grans, ['NW-NE', 'NW-C', 'NE-C', 'C-S']); // Öarna gränsar inte till någon
+});
+
+test('det heter på Öarna, aldrig i Öarna', () => {
+  for (const type of ['landsdelar', 'orter', 'detektiven', 'udda']) {
+    for (const p of many(type, 1000)) assert.ok(!/\bi Öarna/.test(JSON.stringify([p.ask, p.explain, p.show])), `${p.ask} ${p.explain}`);
+  }
+  for (const card of buildDeck(world)) assert.ok(!/\bi Öarna/.test(makeQuestion(world, card).explain), card.id);
+});
+
+test('den färgade landsdelen har en färg', () => {
+  const list = [...many('landsdelar', 600)].filter((p) => /är färgad på kartan/.test(p.ask));
+  assert.ok(list.length > 0);
+  for (const p of list) for (const f of Object.values(p.show.map.fills)) assert.match(f ?? '', /^#/, p.solution);
+});
 
 test('landsdelar: frågorna stämmer med kartan', () => {
   let m;
