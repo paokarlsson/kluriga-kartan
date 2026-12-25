@@ -160,6 +160,52 @@ export function mainCrop(geo) {
   );
 }
 
+// Andelen av utsnittet som en ruta [x0, y0, x1, y1] tar upp på sin längsta ledd.
+const shareOf = ([x0, y0, x1, y1], [, , w, h]) => Math.max((x1 - x0) / w, (y1 - y0) / h);
+
+const SMALL = { landskap: 0.15, lake: 0.2, river: 0.2 }; // mindre än så här är för litet att se på en mobil
+const TINY = 0.06; // en sjö som är mindre än så här får en tjock blå kant när man ska trycka
+const TARGET = 0.3; // så stor del av kartan ska saken bli efter inzoomningen
+const MAX_ZOOM = 4; // mer än så, och man ser inte längre var man är …
+const LEAST = 0.18; // … men i facit ska även en pytteliten sjö bli så här stor
+
+// Facit för något litet (Massachusetts, Siljan): kartan zoomas in så att det
+// syns, och namnet flyttas ovanför så att det inte täcker det. Utsnittet
+// behåller sina proportioner och håller sig inom det gamla.
+//   map      mapSvg-alternativen för facit, med namnet på saken i labels
+//   given    det som svarades fel. Ligger det nära får det plats i bilden.
+//   keepAll  zooma bara om allt i given får plats
+//   asking   frågan visas: zooma aldrig mer än MAX_ZOOM, så att omgivningen syns
+// Ger { map, from }, där from är utsnittet att zooma in från, eller null om
+// kartan inte zoomas.
+export function closeUp(geo, map, id, given = [], { keepAll = false, asking = false } = {}) {
+  const it = geo.byId.get(id);
+  const full = map.crop ?? geo.view;
+  const share = shareOf(it.box, full);
+  if (share >= SMALL[it.kind] || map.pin) return { map, from: null };
+
+  const wrong = given.filter((x) => x !== id).map((x) => geo.byId.get(x));
+  const all = bboxOf([it, ...wrong].map(({ box: [x0, y0, x1, y1] }) => [[x0, y0], [x1, y1]]));
+  const needed = shareOf(all, full) / 0.8;
+  const fits = needed <= 0.5;
+  const zoom = fits || !keepAll;
+  const scale = zoom ? Math.max(share / TARGET, asking ? 1 / MAX_ZOOM : Math.min(1 / MAX_ZOOM, share / LEAST), fits ? needed : 0) : 1;
+  const box = fits ? all : it.box;
+  const [fx, fy, fw, fh] = full;
+  const w = fw * scale;
+  const h = fh * scale;
+  const inside = (mid, size, lo, span) => Math.min(Math.max(mid - size / 2, lo), lo + span - size);
+  const crop = zoom ? [inside((box[0] + box[2]) / 2, w, fx, fw), inside((box[1] + box[3]) / 2, h, fy, fh), w, h] : full;
+
+  const fontSize = Math.max((map.fontSize ?? 0) * scale, Math.max(w, h) * 0.05);
+  const above = it.box[1] - fontSize * 0.9;
+  const y = above - fontSize * 0.7 > crop[1] ? above : it.box[3] + fontSize * 0.9;
+  const labels = (map.labels ?? []).map((lb) => (lb.id === id ? { ...lb, at: [it.mid[0], y], from: undefined } : lb));
+  // Vita landskap runt vattnet, annars försvinner en grön sjö i ett grönt landskap.
+  const plain = map.plain || it.kind !== 'landskap';
+  return { map: { ...map, crop, fontSize, labels, plain }, from: zoom ? full : null };
+}
+
 // Ligger saken (nästan) helt inom utsnittet?
 export function insideCrop(item, [x, y, w, h], slack = 0.12) {
   const [x0, y0, x1, y1] = item.box;
@@ -211,6 +257,7 @@ function frame([x, y, w, h], rot, flip) {
 //   plain     alla landskap vita
 //   fills     { id: färg } som går före grundfärgen
 //   classes   { id: 'klass' } på landskap, älvar och sjöar
+//   findLakes  gör pyttesmå sjöar tydligare, när man ska trycka på en sjö
 //   rivers, lakes  rita vattnet (på som standard)
 //   labels    [{ at: [x, y], text, from: [x, y] }], from ger ett streck till platsen
 //   hole      id på ett landskap som ritas som ett hål
@@ -241,7 +288,8 @@ export function mapSvg(geo, opt = {}) {
   }
   if (opt.lakes !== false) {
     for (const s of geo.lakes) {
-      o += `<path class="lk ${cls[s.id] ?? ''}" data-k="${s.key}" d="${s.d}" fill="${WATER}" fill-rule="evenodd"/>`;
+      const tiny = opt.findLakes && shareOf(s.box, crop) < TINY ? ' tiny' : '';
+      o += `<path class="lk ${cls[s.id] ?? ''}${tiny}" data-k="${s.key}" d="${s.d}" fill="${WATER}" fill-rule="evenodd"/>`;
     }
   }
   if (opt.rivers !== false) {

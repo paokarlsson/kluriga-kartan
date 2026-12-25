@@ -2,11 +2,14 @@
 // och trycken som bygger ett svar. Vem som svarar och vad som händer sedan
 // sköter spelen själva.
 import { TYPES } from './klur-data.js';
-import { mapSvg, shapeSvg, hitTest } from './klur-map.js';
+import { mapSvg, shapeSvg, hitTest, closeUp } from './klur-map.js';
 import { esc } from './html.js';
 import { vibrate } from './audio.js';
 
 const SNAP_PX = { landskap: 14, lake: 30, river: 30 };
+
+// Så länge visas hela kartan före inzoomningen. RÄTT! och FEL! täcker kartan upp till en sekund.
+const ZOOM_WAIT = 1300;
 
 const TWIST_TEXT = {
   flip: 'Upp och ner!',
@@ -34,6 +37,14 @@ const mapShape = (geo, map) => {
   const ratio = (map.rot ?? 0) % 180 ? c[2] / c[3] : c[3] / c[2];
   return ratio > 1.7 ? 'tallmap' : ratio > 1.25 ? 'highmap' : '';
 };
+
+// Kartan med det som frågan eller facit pekar ut, inzoomad om det är litet. startZoom() börjar då med
+// hela utsnittet (data-from) och zoomar in, så att man ser var i landet det är.
+export function closeMapHtml(geo, map, id, { given = [], keepAll, asking, cls = '' } = {}) {
+  const close = closeUp(geo, map, id, given, { keepAll, asking });
+  const from = close.from ? ` data-from="${close.from.join(' ')}"` : '';
+  return `<div class="klur-mapbox ${cls} ${mapShape(geo, map)}"${from}>${mapSvg(geo, close.map)}</div>`;
+}
 
 // Det man tittar på: ordet, meningen, skuggan … I facit byts en del ut.
 function showHtml(geo, p, revealed, twist) {
@@ -68,6 +79,7 @@ function showHtml(geo, p, revealed, twist) {
     const rings = s.ids ? s.ids.map((id) => geo.byId.get(id).rings) : geo.byId.get(s.id).rings;
     return `<div class="silhouette-sticker klur-shape">${shapeSvg(rings, { rot: s.rot, flip: s.flip })}</div>`;
   }
+  if (s.kind === 'map' && s.focus) return closeMapHtml(geo, s.map, s.focus, { asking: !revealed, cls: 'square' });
   if (s.kind === 'map') return `<div class="klur-mapbox square">${mapSvg(geo, s.map)}</div>`;
   return '';
 }
@@ -109,7 +121,7 @@ export function answerHtml(geo, p, { lock = true } = {}) {
       </div>`;
   }
   return `
-    <div class="klur-mapbox klur-pick ${mapShape(geo, a.map)}">${mapSvg(geo, a.map)}</div>
+    <div class="klur-mapbox klur-pick ${mapShape(geo, a.map)}">${mapSvg(geo, { ...a.map, findLakes: a.pick === 'lake' })}</div>
     ${lock ? '<button type="button" class="btn big lock" data-act="lock" disabled></button>' : ''}`;
 }
 
@@ -121,7 +133,12 @@ export function verdictHtml(geo, p, { right, verdict, given = null }) {
     const classes = { ...p.reveal.map.classes };
     for (const id of [].concat(given ?? [])) classes[id] ??= 'wrong';
     const map = { ...p.reveal.map, classes };
-    extra = `<div class="klur-mapbox ${mapShape(geo, map)}">${mapSvg(geo, map)}</div>`;
+    // Med accept är flera ställen rätt, och då visas hela kartan.
+    // I Hemlig omröstning är given en lista med allas fel, och alla ska synas.
+    extra =
+      a.kind === 'map' && !a.accept
+        ? closeMapHtml(geo, map, a.target, { given: [].concat(given ?? []), keepAll: Array.isArray(given) })
+        : `<div class="klur-mapbox ${mapShape(geo, map)}">${mapSvg(geo, map)}</div>`;
   }
   return `
     <div class="klur-reveal ${right ? 'right' : 'wrong'}">
@@ -132,16 +149,25 @@ export function verdictHtml(geo, p, { right, verdict, given = null }) {
     </div>`;
 }
 
-// Zoomar ut från utsnittet till översikten, när facit har en sådan karta.
+// Zoomar kartan: ut från utsnittet till översikten i Zoomens facit, och in
+// till det som pekas ut när det är litet.
 export function startZoom(root, p) {
-  const svg = p.reveal?.zoom && root.querySelector('.zoomout svg');
-  if (!svg) return;
-  const { from } = p.reveal;
-  const to = p.reveal.map.crop;
-  const t0 = performance.now();
+  const out = p.reveal?.zoom && root.querySelector('.zoomout svg');
+  if (out) animateView(out, p.reveal.from, p.reveal.map.crop);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const box of root.querySelectorAll('.klur-mapbox[data-from]')) {
+    const svg = box.querySelector('svg');
+    const nums = (s) => s.split(' ').map(Number);
+    animateView(svg, nums(box.dataset.from), nums(svg.getAttribute('viewBox')), ZOOM_WAIT);
+  }
+}
+
+// Flyttar kartans utsnitt mjukt. delay: så länge det första utsnittet står still.
+function animateView(svg, from, to, delay = 0) {
+  const t0 = performance.now() + delay;
   const step = (now) => {
     if (!svg.isConnected) return;
-    const k = Math.min(1, (now - t0) / 900);
+    const k = Math.min(1, Math.max(0, (now - t0) / 900));
     const e = 1 - (1 - k) ** 3;
     svg.setAttribute('viewBox', from.map((v, i) => (v + (to[i] - v) * e).toFixed(1)).join(' '));
     if (k < 1) requestAnimationFrame(step);

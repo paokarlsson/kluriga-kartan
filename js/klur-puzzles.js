@@ -822,11 +822,11 @@ function vatten(w, rng, level) {
     const map = { crop: I(id).region.crop, plain: true };
     return {
       ask: `${V(kind).which} är markerad på kartan?`,
-      show: { kind: 'map', map: { ...map, classes: { [id]: 'mark' } } },
+      show: { kind: 'map', focus: id, map: { ...map, classes: { [id]: 'mark' } } },
       answer: choice(rng, id, wrong),
       solution: id,
       explain: here(id),
-      reveal: { shown: { kind: 'map', map: { ...map, classes: { [id]: 'right' }, labels: [label(w, id)], fontSize: showSize(map.crop, 17) } } },
+      reveal: { shown: { kind: 'map', focus: id, map: { ...map, classes: { [id]: 'right' }, labels: [label(w, id)], fontSize: showSize(map.crop, 17) } } },
     };
   };
 

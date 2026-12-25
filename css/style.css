@@ -985,6 +985,13 @@ body[data-screen='klur-wrong'] {
   stroke-width: 1px;
 }
 
+/* Pyttesmå sjöar när man ska trycka på en sjö. */
+.kmap .lk.tiny {
+  stroke: #3f9dea;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
 .kmap .rv {
   stroke-width: 2.5px;
   stroke-linejoin: round;
@@ -1004,6 +1011,11 @@ body[data-screen='klur-wrong'] {
 .kmap .lk.sel {
   fill: var(--coral);
   stroke-width: 3px;
+}
+
+.kmap .lk.tiny.sel {
+  stroke: var(--coral);
+  stroke-width: 8px;
 }
 
 /* Kanten i samma färg, så att även en liten sjö syns som en röd fläck. */
@@ -1028,6 +1040,10 @@ body[data-screen='klur-wrong'] {
 /* Vid gränsen mellan två landsdelar: egen färg, men tjockare kant. */
 .kmap .ls.edge {
   stroke-width: 3.5px;
+}
+
+.kmap .lk.right {
+  stroke: #079a5f;
 }
 
 .kmap .rv.right {

@@ -140,6 +140,15 @@ landsdelarna och hörnen, som nordvästra USA. Där är flera svar rätt. Gräns
 räknas fram ur kartan, och hörnen står som `corners` i landsobjektet. Samma frågor
 finns på nivå 1–3 i sorten Landsdelar i Passa kartan och Hemlig omröstning.
 
+Är det rätta svaret litet på kartan (Massachusetts, Gästrikland, Siljan) visar
+facit först hela kartan och zoomar sedan in, med namnet ovanför så att det inte
+täcker. Det gäller också kartfrågorna i Passa kartan. I Hemlig omröstning zoomas
+kartan bara när allas svar får plats i bild.
+
+När frågan är vilken sjö eller älv som är markerad zoomar kartan in på samma sätt
+om den är liten. Ska man trycka på en sjö zoomas inget, för det skulle avslöja
+svaret. Då får alla pyttesmå sjöar i stället en tjock blå kant.
+
 Svarar man fel visas rätt svar, och kortet kommer igen efter tre andra kort.
 Varje kort ligger i en låda (0–6):
 
