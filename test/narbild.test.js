@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildGeo, closeUp } from '../js/klur-map.js';
-import { buildWorld } from '../js/klur-puzzles.js';
+import { buildWorld, makePuzzle } from '../js/klur-puzzles.js';
+import { verdictHtml } from '../js/klur-view.js';
 import { buildDeck, makeQuestion } from '../js/kort.js';
 import { COUNTRIES } from '../js/lander.js';
 
@@ -72,4 +73,17 @@ test('felsvaret kommer med i närbilden om det ligger nära', () => {
   const all = closeUp(geo, map, 'Massachusetts', ['Arkansas'], { keepAll: true });
   assert.equal(all.from, null);
   assert.deepEqual(all.map.crop, geo.view);
+});
+
+test('facit zoomar inte in på ett av flera rätta svar', () => {
+  const geo = geos.us;
+  const world = buildWorld(geo);
+  let seen = 0;
+  for (let i = 0; i < 400; i++) {
+    const p = makePuzzle(world, 'landsdelar', 1 + (i % 5), Math.random, new Set());
+    if (!p.answer.accept) continue;
+    seen++;
+    assert.ok(!verdictHtml(geo, p, { right: false, verdict: 'Fel!', given: 'Texas' }).includes('data-from'), p.ask);
+  }
+  assert.ok(seen > 0);
 });

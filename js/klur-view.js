@@ -133,9 +133,10 @@ export function verdictHtml(geo, p, { right, verdict, given = null }) {
     const classes = { ...p.reveal.map.classes };
     for (const id of [].concat(given ?? [])) classes[id] ??= 'wrong';
     const map = { ...p.reveal.map, classes };
+    // Med accept är flera ställen rätt, och då visas hela kartan.
     // I Hemlig omröstning är given en lista med allas fel, och alla ska synas.
     extra =
-      a.kind === 'map'
+      a.kind === 'map' && !a.accept
         ? closeMapHtml(geo, map, a.target, { given: [].concat(given ?? []), keepAll: Array.isArray(given) })
         : `<div class="klur-mapbox ${mapShape(geo, map)}">${mapSvg(geo, map)}</div>`;
   }
