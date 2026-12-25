@@ -27,16 +27,16 @@ const ne = (f) => JSON.parse(fs.readFileSync(`ne/${f}.geojson`));
 
 // ---------- Regionerna ----------
 
-// Natural Earths regionnamn → svenska namn och landsdel (N, C, S).
+// Natural Earths regionnamn → svenska namn och landsdel (Istats fem: NW, NE, C, S, I).
 const REGIONS = {
-  "Valle d'Aosta": ['Aostadalen', 'N'],
-  Piemonte: ['Piemonte', 'N'],
-  Lombardia: ['Lombardiet', 'N'],
-  'Trentino-Alto Adige': ['Trentino-Sydtyrolen', 'N'],
-  Veneto: ['Venetien', 'N'],
-  'Friuli-Venezia Giulia': ['Friuli-Venezia Giulia', 'N'],
-  Liguria: ['Ligurien', 'N'],
-  'Emilia-Romagna': ['Emilia-Romagna', 'N'],
+  "Valle d'Aosta": ['Aostadalen', 'NW'],
+  Piemonte: ['Piemonte', 'NW'],
+  Lombardia: ['Lombardiet', 'NW'],
+  'Trentino-Alto Adige': ['Trentino-Sydtyrolen', 'NE'],
+  Veneto: ['Venetien', 'NE'],
+  'Friuli-Venezia Giulia': ['Friuli-Venezia Giulia', 'NE'],
+  Liguria: ['Ligurien', 'NW'],
+  'Emilia-Romagna': ['Emilia-Romagna', 'NE'],
   Toscana: ['Toscana', 'C'],
   Umbria: ['Umbrien', 'C'],
   Marche: ['Marche', 'C'],
@@ -47,8 +47,8 @@ const REGIONS = {
   Apulia: ['Apulien', 'S'],
   Basilicata: ['Basilicata', 'S'],
   Calabria: ['Kalabrien', 'S'],
-  Sicily: ['Sicilien', 'S'],
-  Sardegna: ['Sardinien', 'S'],
+  Sicily: ['Sicilien', 'I'],
+  Sardegna: ['Sardinien', 'I'],
 };
 
 const provinces = ne('ne_10m_admin_1_states_provinces').features.filter((f) => f.properties.adm0_a3 === 'ITA');

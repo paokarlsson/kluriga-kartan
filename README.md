@@ -23,8 +23,10 @@ telefonen. Allt är på svenska oavsett land.
   Census-regionerna Nordöstra USA, Mellanvästern, Södra USA och Västra USA i
   stället för landsdelar. Alaska och Hawaii ligger i egna rutor och är med i
   ordlekar och pluggkort men inte där man trycker på en del av kartan.
-- **Italien**: 20 regioner, 12 floder, 7 sjöar och 73 städer, i landsdelarna
-  Norditalien, Mellersta Italien och Syditalien (med Sicilien och Sardinien).
+- **Italien**: 20 regioner, 12 floder, 7 sjöar och 73 städer, i
+  statistikmyndigheten Istats fem landsdelar: Nordvästra, Nordöstra, Mellersta
+  och Södra Italien och Öarna (Sicilien och Sardinien). Där kartan zoomas in
+  visas de i tre utsnitt (`zones`), för var för sig är de för små.
 
 Alla 18 sorter och Pluggkort finns för varje land. Sorterna som handlar om
 kartan byter namn efter landet (Sjöar och floder, Regioner, Städer). Pluggkort
@@ -135,7 +137,7 @@ största och ganska kända (l 1 och 2 i datan), och de största kommer först. H
 delstaten på namnet (Oklahoma City) finns bara kortet med pricken. Stockholm och
 Göteborg ligger i två landskap, och då är båda rätt.
 
-När man ska välja finns fyra alternativ (tre när svaret är en landsdel). Felsvaren
+När man ska välja finns fyra alternativ (lika många som landsdelarna när svaret är en landsdel). Felsvaren
 är troliga: grannlandskap och landskap som ligger nära, eller sjöar och älvar som
 ligger närmast i ordningen från norr till söder. Kartan för landskapen är hela
 Sverige med vita landskap, som på papperet.
@@ -183,8 +185,8 @@ bokstavsmönstren är skrivna för hand i `js/klur-data.js`.
 Sjöar och älvar, Landsdelar och Orter har både textfrågor och kartfrågor. På
 kartan kan en älv, en sjö, ett landskap eller en ort vara markerad, eller så
 trycker man själv på rätt ställe. En landsdel kan också visas som en silhuett.
-Frågor där svaret är en landsdel har tre svarsalternativ, eftersom
-landsdelarna bara är tre. Vilken sjö som är störst räknas fram ur sjöarnas
+Frågor där svaret är en landsdel har Sveriges tre landsdelar som svarsalternativ
+(fyra regioner i USA, fem landsdelar i Italien). Vilken sjö som är störst räknas fram ur sjöarnas
 former på kartan, och frågan ställs bara när skillnaden är tydlig.
 
 Orterna står i `js/klur-data.js` med plats på kartan, landskap och sjö.

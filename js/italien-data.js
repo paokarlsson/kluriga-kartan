@@ -12,8 +12,9 @@ export const ORD_ITALIEN = {
   city: { one: 'stad', many: 'städer', manyThe: 'städerna', which: 'Vilken stad', it: 'Vilken' },
 };
 
-// Italiens tre landsdelar. Syditalien räknas här med de stora öarna.
-export const LANDSDELAR_IT = { N: 'Norditalien', C: 'Mellersta Italien', S: 'Syditalien' };
+// Italiens fem landsdelar enligt statistikmyndigheten Istat: Nord-ovest, Nord-est,
+// Centro, Sud och Isole.
+export const LANDSDELAR_IT = { NW: 'Nordvästra Italien', NE: 'Nordöstra Italien', C: 'Mellersta Italien', S: 'Södra Italien', I: 'Öarna' };
 
 // Regioner utan kust mot havet.
 export const INLAND_IT = ['Aostadalen', 'Piemonte', 'Lombardiet', 'Trentino-Sydtyrolen', 'Umbrien'];
@@ -83,10 +84,16 @@ export const ITALIEN = {
   data: 'data/italien.json',
   store: ':italien',
   words: ORD_ITALIEN,
-  parts: ['N', 'C', 'S'],
+  parts: ['NW', 'NE', 'C', 'S', 'I'],
   partNames: LANDSDELAR_IT,
-  partOf: { N: 'Norditaliens', C: 'Mellersta Italiens', S: 'Syditaliens' },
-  partFill: { N: '#7fe3bd', C: '#ffd23f', S: '#ff9a8c' },
+  // Namnen på kartan i facit, där de långa skulle täcka varandra.
+  partShort: { NW: 'Nordväst', NE: 'Nordost', C: 'Mitten', S: 'Söder', I: 'Öarna' },
+  // I Nordvästra Italien, men på Öarna.
+  partIn: { I: 'på Öarna' },
+  partOf: { NW: 'Nordvästra Italiens', NE: 'Nordöstra Italiens', C: 'Mellersta Italiens', S: 'Södra Italiens', I: 'Öarnas' },
+  partFill: { NW: '#7fe3bd', NE: '#c3adff', C: '#ffd23f', S: '#ff9a8c', I: '#d9b38c' },
+  // Landsdelar som visas i samma kartutsnitt. Var för sig är de för små: Öarna är bara två regioner.
+  zones: { NW: 'N', NE: 'N', C: 'C', S: 'S', I: 'S' },
   typeTitles: {
     vatten: { title: 'Sjöar och floder' },
     orter: { title: 'Städer' },

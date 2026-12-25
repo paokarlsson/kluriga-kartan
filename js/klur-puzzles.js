@@ -21,6 +21,8 @@ export const lettersOf = (s) => up(s).replace(/[^A-ZÅÄÖ]/g, '');
 const sv = (a, b) => a.localeCompare(b, 'sv');
 // Orden för en sort i landet: Vilket landskap, Vilken delstat …
 const W = (w, kind) => w.c.words[kind];
+// i Götaland, i Västra USA, på Öarna
+const inDel = (w, p) => w.c.partIn?.[p] ?? `i ${w.c.partNames[p]}`;
 const low = (s) => s[0].toLocaleLowerCase('sv') + s.slice(1);
 const cap = (s) => s[0].toLocaleUpperCase('sv') + s.slice(1);
 
@@ -34,6 +36,7 @@ export function buildWorld(geo, c = geo.country ?? SVERIGE) {
     const o = { id: it.id, kind: it.kind, letters, len: letters.length, first: letters[0] };
     if (it.kind === 'landskap') {
       o.part = it.part;
+      o.zone = c.zones?.[it.part] ?? it.part;
       o.neighbors = it.neighbors;
       // Alaska har inga grannstater men är ingen ö. Hawaii är märkt som ö i datan.
       o.island = it.island ?? (it.neighbors.length === 0 && !it.inset);
@@ -71,6 +74,9 @@ export function buildWorld(geo, c = geo.country ?? SVERIGE) {
   }
   // Landsdelarna: vilka landskap som hör dit, och vilka landsdelar ett vatten rör vid.
   w.parts = Object.fromEntries(c.parts.map((p) => [p, w.landskap.filter((id) => info.get(id).part === p)]));
+  // Zonerna: kartutsnitten. En landsdel var, om landet inte slår ihop några (Italien).
+  w.zones = {};
+  for (const id of w.landskap) (w.zones[info.get(id).zone] ??= []).push(id);
   for (const it of [...geo.rivers, ...geo.lakes]) {
     const o = info.get(it.id);
     o.parts = [...new Set((it.kind === 'river' ? it.through : it.in).map((id) => info.get(id).part))];
@@ -86,11 +92,15 @@ export function buildWorld(geo, c = geo.country ?? SVERIGE) {
   w.cities = (c.cities ?? geo.cities).map((x) => ({
     ...x,
     part: info.get(x.in[0]).part,
+    zone: info.get(x.in[0]).zone,
     inset: info.get(x.in[0]).inset,
     toLake: new Map(geo.lakes.map((s) => [s.id, inRings(x.at, s.rings) ? 0 : distToRings(x.at, s.rings)])),
   }));
   return w;
 }
+
+// Utsnittet över en zon, utan Alaska och Hawaii.
+export const zoneCrop = (w, zone) => cropFor(w.geo, w.zones[zone].filter((id) => !w.info.get(id).inset));
 
 // Utsnittet där man trycker på en sjö: landets val, annars sjöns eget utsnitt.
 export function lakeTapCrop(w, id) {
@@ -452,9 +462,10 @@ function udda(w, rng, level) {
       return { rest, odd, e: `${odd} är ${W(w, river ? 'lake' : 'river').a}. De andra är ${W(w, river ? 'river' : 'lake').many}.` };
     },
     part: () => {
-      const [p, q] = shuffle(rng, w.c.parts);
+      const p = pick(rng, w.c.parts.filter((x) => w.parts[x].length >= 3));
+      const q = pick(rng, w.c.parts.filter((x) => x !== p));
       const odd = pick(rng, L((o) => o.part === q));
-      return { rest: three(L((o) => o.part === p)), odd, e: `${odd} ligger i ${N[q]}. De andra ligger i ${N[p]}.` };
+      return { rest: three(L((o) => o.part === p)), odd, e: `${odd} ligger ${inDel(w, q)}. De andra ligger ${inDel(w, p)}.` };
     },
     island: () => {
       const odd = pick(rng, L((o) => o.island));
@@ -594,7 +605,7 @@ function detektiven(w, rng, level) {
     const wet = w.water.get(me.id);
     const clues = [];
     const add = (rank, minLevel, text, test) => level >= minLevel && clues.push({ rank, text, test });
-    add(0, 1, `Jag ligger i ${w.c.partNames[me.part]}.`, (o) => o.part === me.part);
+    add(0, 1, `Jag ligger ${inDel(w, me.part)}.`, (o) => o.part === me.part);
     if (me.island) add(1, 1, 'Jag är en ö.', (o) => o.island);
     for (const x of me.neighbors) add(3, 1, `Jag gränsar till ${x}.`, (o) => o.neighbors.includes(x));
     for (const x of wet.sure) {
@@ -674,7 +685,7 @@ function skuggan(w, rng, level) {
   const pool = level === 1 ? w.c.easyShapes : level >= 3 ? [...w.landskap, ...BIG_LAKES] : w.landskap;
   const id = pick(rng, pool);
   const me = w.info.get(id);
-  const same = (me.kind === 'lake' ? BIG_LAKES : w.landskap.filter((x) => level === 1 || w.info.get(x).part === me.part)).filter((x) => x !== id);
+  const same = (me.kind === 'lake' ? BIG_LAKES : w.landskap.filter((x) => level === 1 || w.info.get(x).zone === me.zone)).filter((x) => x !== id);
   const wrong = shuffle(rng, same).slice(0, 3);
   const turn = () => ({ rot: pick(rng, [45, 90, 135, 180, 225, 270, 315]), flip: rng() < 0.5 });
   if (level === 5) {
@@ -706,9 +717,9 @@ function skuggan(w, rng, level) {
 }
 
 function galna(w, rng, level) {
-  const part = pick(rng, w.c.parts);
-  const crop = partCrop(w.geo, part);
-  const inPart = { landskap: w.geo.landskap.filter((l) => l.part === part && !l.inset) };
+  const zone = pick(rng, Object.keys(w.zones));
+  const crop = zoneCrop(w, zone);
+  const inPart = { landskap: w.geo.landskap.filter((l) => w.info.get(l.id).zone === zone && !l.inset) };
   for (const kind of ['river', 'lake']) {
     inPart[kind] = w.geo.items.filter((it) => it.kind === kind && insideCrop(it, crop, 0.02));
   }
@@ -731,9 +742,9 @@ function galna(w, rng, level) {
 }
 
 function felkartan(w, rng, level) {
-  const part = pick(rng, w.c.parts);
-  const ids = w.landskap.filter((x) => w.info.get(x).part === part && !w.info.get(x).inset);
-  const crop = partCrop(w.geo, part);
+  const zone = pick(rng, Object.keys(w.zones));
+  const ids = w.zones[zone].filter((x) => !w.info.get(x).inset);
+  const crop = zoneCrop(w, zone);
   const nb = (a, b) => w.info.get(a).neighbors.includes(b);
   let targets;
   for (let tries = 0; tries < 300 && !targets; tries++) {
@@ -769,7 +780,7 @@ function zoomen(w, rng, level) {
   const size = Math.max(70, big * [0, 1.5, 1.15, 0.85, 0.65, 0.5][level], distToRings(it.center, it.rings) * 2.8);
   const crop = [cx - size / 2, cy - size / 2, size, size];
   const rot = level >= 4 ? pick(rng, [90, 180, 270]) : 0;
-  const wrong = [...shuffle(rng, me.neighbors), ...shuffle(rng, w.landskap.filter((x) => x !== id && !me.neighbors.includes(x) && w.info.get(x).part === me.part))].slice(0, 3);
+  const wrong = [...shuffle(rng, me.neighbors), ...shuffle(rng, w.landskap.filter((x) => x !== id && !me.neighbors.includes(x) && w.info.get(x).zone === me.zone))].slice(0, 3);
   const wide = Math.min(900, Math.max(480, size * 1.9));
   return {
     ask: `Kartan är inzoomad${rot ? ' och vriden' : ''}. I ${low(W(w, 'landskap').which)} sitter pricken?`,
@@ -1056,7 +1067,7 @@ function tapAny(w, accept, { plain, ...rest }) {
 // Namnet mitt i landsdelen på kartan.
 function partName(w, p) {
   const [x, y, cw, ch] = partCrop(w.geo, p);
-  return { text: w.c.partNames[p], at: [x + cw / 2, y + ch / 2] };
+  return { text: (w.c.partShort ?? w.c.partNames)[p], at: [x + cw / 2, y + ch / 2] };
 }
 
 // Peka ut ett landskap på gränsen mellan två landsdelar. Båda sidorna är rätt.
@@ -1069,13 +1080,13 @@ export function borderQuestion(w, [p, q], plain = false) {
   const name = (part, edge) => {
     const inner = w.parts[part].filter((id) => !edge.includes(id) && !w.info.get(id).inset).map((id) => w.geo.byId.get(id).center);
     if (!inner.length) return partName(w, part);
-    return { text: N[part], at: [0, 1].map((i) => inner.reduce((sum, c) => sum + c[i], 0) / inner.length) };
+    return { text: (w.c.partShort ?? N)[part], at: [0, 1].map((i) => inner.reduce((sum, c) => sum + c[i], 0) / inner.length) };
   };
   return tapAny(w, [...a, ...b], {
     plain,
     ask: `Peka ut ${W(w, 'landskap').a} på gränsen mellan ${N[p]} och ${N[q]}.`,
     solution: `${N[p]} och ${N[q]}`,
-    explain: `${listing(a)} i ${N[p]} gränsar till ${listing(b)} i ${N[q]}.`,
+    explain: `${listing(a)} ${inDel(w, p)} gränsar till ${listing(b)} ${inDel(w, q)}.`,
     // Bara de som ligger vid gränsen är färgade, var sida i sin landsdels färg.
     reveal: {
       map: {
@@ -1130,7 +1141,7 @@ function landsdelar(w, rng, level) {
 
   const coloured = () => ({
     ask: `${del.which} är färgad på kartan?`,
-    show: { kind: 'map', map: { ...flat, plain: true, fills: paint(mine, PART_FILL.G) } },
+    show: { kind: 'map', map: { ...flat, plain: true, fills: paint(mine, '#ffd23f') } },
     answer: partChoice(w, part),
     solution: N[part],
     explain: `Det färgade är ${N[part]}.`,
@@ -1139,7 +1150,7 @@ function landsdelar(w, rng, level) {
 
   // Vilket landskap som helst i landsdelen är rätt.
   const tapPart = () => ({
-    ask: `Tryck på ${unit.a} i ${N[part]}.`,
+    ask: `Tryck på ${unit.a} ${inDel(w, part)}.`,
     show: null,
     answer: {
       kind: 'map',
@@ -1162,7 +1173,7 @@ function landsdelar(w, rng, level) {
       show: null,
       answer: partChoice(w, part),
       solution: N[part],
-      explain: `${id} ligger i ${N[part]}.`,
+      explain: `${id} ligger ${inDel(w, part)}.`,
     };
   };
 
@@ -1173,7 +1184,7 @@ function landsdelar(w, rng, level) {
       show: { kind: 'map', map: { ...flat, plain: true, classes: { [id]: 'mark' } } },
       answer: partChoice(w, part),
       solution: N[part],
-      explain: `Det är ${id}, som ligger i ${N[part]}.`,
+      explain: `Det är ${id}, som ligger ${inDel(w, part)}.`,
       reveal: { shown: facit(part, { classes: { [id]: 'right' } }) },
     };
   };
@@ -1181,22 +1192,23 @@ function landsdelar(w, rng, level) {
   const inPart = () => {
     const id = pick(rng, mine);
     return {
-      ask: `${unit.which} ligger i ${N[part]}?`,
+      ask: `${unit.which} ligger ${inDel(w, part)}?`,
       show: null,
       answer: choice(rng, id, outside(part).slice(0, 3)),
       solution: id,
-      explain: `${id} ligger i ${N[part]}.`,
+      explain: `${id} ligger ${inDel(w, part)}.`,
     };
   };
 
   const notInPart = () => {
+    if (mine.length < 3) return null;
     const [odd] = outside(part);
     return {
-      ask: `${unit.which} ligger inte i ${N[part]}?`,
+      ask: `${unit.which} ligger inte ${inDel(w, part)}?`,
       show: null,
       answer: choice(rng, odd, some(mine)),
       solution: odd,
-      explain: `${odd} ligger i ${N[I(odd).part]}.`,
+      explain: `${odd} ligger ${inDel(w, I(odd).part)}.`,
     };
   };
 
@@ -1227,13 +1239,13 @@ function landsdelar(w, rng, level) {
     const [word, toward, edge] = pick(rng, COMPASS);
     const at = (id) => edge(w.geo.byId.get(id).box);
     const [id, next, ...rest] = mine.filter((x) => !I(x).inset).sort((p, q) => at(p) - at(q));
-    if (at(next) - at(id) < 10) return null;
+    if (rest.length < 2 || at(next) - at(id) < 10) return null;
     return {
       ask: `${unit.it} är ${w.c.partOf[part]} ${word} ${unit.one}?`,
       show: null,
       answer: choice(rng, id, level >= 5 ? [next, ...rest.slice(0, 2)] : some([next, ...rest])),
       solution: id,
-      explain: `${id} når längst ${toward} i ${N[part]}.`,
+      explain: `${id} når längst ${toward} ${inDel(w, part)}.`,
     };
   };
 
@@ -1242,21 +1254,21 @@ function landsdelar(w, rng, level) {
     const to = pick(rng, PARTS.filter((p) => p !== part));
     const edge = mine.filter((x) => touches(x, to));
     const inner = mine.filter((x) => !touches(x, to));
-    if (edge.length < 2 || edge.length > 3 || inner.length < 3) return null;
+    if (edge.length < 2 || edge.length > 3 || inner.length < (onMap ? 2 : 3)) return null;
     if (!onMap) {
       const id = pick(rng, edge);
       return {
-        ask: `${unit.which} i ${N[part]} gränsar till ${N[to]}?`,
+        ask: `${unit.which} ${inDel(w, part)} gränsar till ${N[to]}?`,
         show: null,
         answer: choice(rng, id, some(inner)),
         solution: id,
-        explain: `${id} gränsar till ${listing(I(id).neighbors.filter((x) => I(x).part === to))} i ${N[to]}.`,
+        explain: `${id} gränsar till ${listing(I(id).neighbors.filter((x) => I(x).part === to))} ${inDel(w, to)}.`,
       };
     }
     const crop = cropFor(w.geo, [...mine, ...w.parts[to]].filter((x) => !I(x).inset));
     const base = { ...flat, crop, fills: paint(w.landskap.filter((x) => !mine.includes(x)), GREY), fontSize: textSize(crop, 21) };
     return {
-      ask: `Tryck på de ${['', '', 'två', 'tre'][edge.length]} ${unit.many} i ${N[part]} som gränsar till ${N[to]}.`,
+      ask: `Tryck på de ${['', '', 'två', 'tre'][edge.length]} ${unit.many} ${inDel(w, part)} som gränsar till ${N[to]}.`,
       show: null,
       answer: { kind: 'mapset', pick: 'landskap', targets: edge, only: mine, map: level >= 5 ? { ...flat, crop, plain: true } : base },
       solution: edge.join(', '),
@@ -1276,7 +1288,7 @@ function landsdelar(w, rng, level) {
       show: null,
       answer: partChoice(w, p),
       solution: N[p],
-      explain: kind === 'river' ? `${id} rinner genom ${listing(it.through)}, i ${N[p]}.` : `${id} ligger i ${listing(it.in)}, i ${N[p]}.`,
+      explain: kind === 'river' ? `${id} rinner genom ${listing(it.through)}, ${inDel(w, p)}.` : `${id} ligger i ${listing(it.in)}, ${inDel(w, p)}.`,
     };
   };
 
@@ -1284,7 +1296,6 @@ function landsdelar(w, rng, level) {
   const twoParts = () => {
     const kind = pick(rng, ['river', 'lake']);
     const list = kind === 'river' ? w.rivers : w.lakes;
-    // Italien har ingen sjö som delas av två landsdelar.
     const shared = list.filter((x) => I(x).parts.length === 2);
     if (!shared.length) return null;
     const id = pick(rng, shared);
@@ -1366,7 +1377,7 @@ function orter(w, rng, level) {
       show: null,
       answer: partChoice(w, c.part),
       solution: N[c.part],
-      explain: `${c.id} ligger ${where(c)}, i ${N[c.part]}.`,
+      explain: `${c.id} ligger ${where(c)}, ${inDel(w, c.part)}.`,
     };
   };
 
@@ -1468,8 +1479,8 @@ function orter(w, rng, level) {
   // En prick på kartan över landsdelen. Vilken ort är det?
   const dot = () => {
     const c = pick(rng, mapped(known));
-    const crop = partCrop(w.geo, c.part);
-    const same = mapped(w.cities).filter((x) => x !== c && x.part === c.part);
+    const crop = zoneCrop(w, c.zone);
+    const same = mapped(w.cities).filter((x) => x !== c && x.zone === c.zone);
     // Lätt: orter långt bort. Svårt: de närmaste, men inte så nära att prickarna täcker varandra.
     const wrong =
       level >= 4
@@ -1491,11 +1502,11 @@ function orter(w, rng, level) {
   // Fyra prickar med bokstäver. Vilken är orten?
   const LETTERS = ['A', 'B', 'C', 'D'];
   const dots = () => {
-    const part = pick(rng, w.c.parts);
-    const crop = partCrop(w.geo, part);
+    const zone = pick(rng, Object.keys(w.zones));
+    const crop = zoneCrop(w, zone);
     const gap = Math.max(crop[2], crop[3]) * 0.13;
     const four = [];
-    for (const c of shuffle(rng, mapped(known).filter((x) => x.part === part))) {
+    for (const c of shuffle(rng, mapped(known).filter((x) => x.zone === zone))) {
       if (four.length < 4 && four.every((x) => dist(x, c) >= gap)) four.push(c);
     }
     if (four.length < 4) return null;
@@ -1516,7 +1527,7 @@ function orter(w, rng, level) {
   const tapLand = () => {
     const c = pick(rng, mapped(single(known)));
     const [land] = c.in;
-    const crop = partCrop(w.geo, c.part);
+    const crop = zoneCrop(w, c.zone);
     const fs = facitSize(crop);
     return {
       ask: `I ${low(unit.which)} ligger ${c.id}? Tryck på ${unit.the}.`,
