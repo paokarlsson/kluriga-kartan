@@ -241,7 +241,10 @@ export function createPassa({ app, country, getGeo, getWorld, audio, flash, star
       if (g.wrongPending) {
         startZoom(app, p);
         app.querySelector('.klur-answer')?.scrollIntoView({ block: 'nearest' });
-      } else paintInput(getGeo(), app, p, input);
+      } else {
+        if (fresh) startZoom(app, p);
+        paintInput(getGeo(), app, p, input);
+      }
     }
     if (fresh || rendered?.phase !== g.phase) window.scrollTo(0, 0);
     rendered = {

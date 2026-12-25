@@ -184,7 +184,7 @@ export function createOmrostning({ app, country, getGeo, getWorld, audio, flash,
     }
     app.innerHTML = html;
     if (v.phase === 'answer') paintAnswer();
-    if (v.phase === 'reveal') startZoom(app, v.puzzle);
+    if (v.phase === 'answer' || v.phase === 'reveal') startZoom(app, v.puzzle);
     if (v.phase === 'over') startConfetti(app.querySelector('.confetti'));
     setScreen(`vote-${v.phase}`, v.phase === 'over' ? 'vinnare' : null);
   }
