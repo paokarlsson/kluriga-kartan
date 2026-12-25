@@ -48,7 +48,7 @@ test('det finns kort om allt på papprena', () => {
   for (const it of [...geo.lakes, ...geo.rivers]) {
     for (const k of ['namn', 'peka']) assert.ok(ids.has(`${k}:${it.id}`), `${k}:${it.id}`);
   }
-  // Tre hörn och två gränser: Götaland–Svealand och Svealand–Norrland.
+  // Tre landsdelar och två gränser: Götaland–Svealand och Svealand–Norrland.
   assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + 3 + 2 + FACTS.length);
   for (const t of TOPICS) assert.ok(deck.some((c) => c.topic === t.id), t.id);
 });

@@ -1037,7 +1037,7 @@ const partFills = (w) => Object.assign({}, ...w.c.parts.map((p) => allIn(w.parts
 
 // De enklare kartfrågorna, där flera svar är rätt. De används både i Landsdelar
 // och i Pluggkort. plain: kartan är vit i stället för färgad efter landsdel.
-// Alaska och Hawaii ligger i egna rutor och går inte att trycka på.
+// only: Alaska och Hawaii ligger i egna rutor och går inte att trycka på.
 function tapAny(w, accept, { plain, ...rest }) {
   return {
     show: null,
@@ -1090,15 +1090,18 @@ export function borderQuestion(w, [p, q], plain = false) {
   });
 }
 
-// Var ligger nordvästra USA? Hörnen står i landsobjektet (corners).
-export function cornerQuestion(w, corner, plain = false) {
-  return tapAny(w, corner.ids, {
-    plain,
-    ask: `Var ligger ${corner.name}? Tryck på ${W(w, 'landskap').a} där.`,
-    solution: cap(corner.name),
-    explain: corner.e,
-    reveal: { map: { ...DRY, plain: true, classes: allIn(corner.ids, 'right') } },
+// Var ligger Västra USA? Alla landskap i landsdelen är rätt, även Alaska och Hawaii.
+export function partQuestion(w, part) {
+  const name = w.c.partNames[part];
+  const q = tapAny(w, w.parts[part], {
+    plain: false,
+    ask: `Var ligger ${name}? Tryck på ${W(w, 'landskap').a} där.`,
+    solution: name,
+    explain: `Här ligger ${name}.`,
+    reveal: { map: { ...DRY, plain: true, classes: allIn(w.parts[part], 'right') } },
   });
+  delete q.answer.only;
+  return q;
 }
 
 function landsdelar(w, rng, level) {
@@ -1151,7 +1154,6 @@ function landsdelar(w, rng, level) {
   });
 
   const anyBorder = () => borderQuestion(w, pick(rng, partPairs(w)), level >= 3);
-  const corner = () => cornerQuestion(w, pick(rng, w.c.corners), level >= 3);
 
   const whichPart = () => {
     const id = pick(rng, mine);
@@ -1299,9 +1301,9 @@ function landsdelar(w, rng, level) {
 
   const byLevel = [
     null,
-    [coloured, whichPart, inPart, tapPart, anyBorder, corner],
-    [coloured, whichPart, markedPart, notInPart, tapPart, anyBorder, corner, shape],
-    [markedPart, inPart, notInPart, tapPart, anyBorder, corner, count, shape, extreme, waterPart],
+    [coloured, whichPart, inPart, tapPart, anyBorder],
+    [coloured, whichPart, markedPart, notInPart, tapPart, anyBorder, shape],
+    [markedPart, inPart, notInPart, tapPart, anyBorder, count, shape, extreme, waterPart],
     [markedPart, count, shape, extreme, border(false), border(true), waterPart, twoParts],
     [notInPart, shape, extreme, border(false), border(true), waterPart, twoParts],
   ][level];

@@ -7,7 +7,7 @@
 // alternativen och deras ordning varierar.
 import { pick, shuffle } from './random.js';
 import { inRings, partCrop } from './klur-map.js';
-import { lakeTapCrop, partPairs, borderQuestion, cornerQuestion } from './klur-puzzles.js';
+import { lakeTapCrop, partPairs, borderQuestion, partQuestion } from './klur-puzzles.js';
 
 export const TOPICS = [
   { id: 'landskap', title: 'Landskap', color: 'var(--sun)' },
@@ -91,7 +91,7 @@ export function buildDeck(world) {
     add('landskap', 'namn', id);
     add('landskap', 'peka', id);
   }
-  for (const x of world.c.corners) add('landsdelar', 'horn', x.id, { easy: true });
+  for (const p of world.c.parts) add('landsdelar', 'omrade', p, { easy: true });
   for (const pair of partPairs(world)) add('landsdelar', 'grans', pair.join('-'), { easy: true });
   for (const id of world.landskap) add('landsdelar', 'del', id);
   for (const id of world.lakes) {
@@ -181,7 +181,7 @@ export function makeQuestion(world, card, rng = Math.random) {
       explain: f.e,
     };
   }
-  if (card.kind === 'horn') return cornerQuestion(world, c.corners.find((x) => x.id === id));
+  if (card.kind === 'omrade') return partQuestion(world, id);
   if (card.kind === 'grans') return borderQuestion(world, id.split('-'));
   if (card.kind === 'del') {
     const part = geo.byId.get(id).part;

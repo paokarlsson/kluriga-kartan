@@ -110,12 +110,6 @@ export const ITALIEN = {
   partNames: LANDSDELAR_IT,
   partOf: { N: 'Norditaliens', C: 'Mellersta Italiens', S: 'Syditaliens' },
   partFill: { N: '#7fe3bd', C: '#ffd23f', S: '#ff9a8c' },
-  // Hörnen i Var ligger …? Allt som rimligen räknas dit är rätt svar.
-  corners: [
-    { id: 'nordvast', name: 'nordvästra Italien', ids: ['Aostadalen', 'Piemonte', 'Ligurien', 'Lombardiet'], e: 'Nordväst är uppe till vänster på kartan. Där ligger till exempel Piemonte och Aostadalen.' },
-    { id: 'nordost', name: 'nordöstra Italien', ids: ['Trentino-Sydtyrolen', 'Venetien', 'Friuli-Venezia Giulia', 'Emilia-Romagna'], e: 'Nordost är uppe till höger på kartan. Där ligger till exempel Venetien, med staden Venedig.' },
-    { id: 'sydost', name: 'sydöstra Italien', ids: ['Apulien', 'Basilicata', 'Kalabrien', 'Molise'], e: 'Sydost är nere till höger på kartan. Där ligger till exempel Apulien, stövelns klack.' },
-  ],
   typeTitles: {
     vatten: { title: 'Sjöar och floder' },
     orter: { title: 'Städer' },

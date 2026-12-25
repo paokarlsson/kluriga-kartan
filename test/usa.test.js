@@ -288,7 +288,7 @@ test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternati
   }
 });
 
-test('enklare regionkort: gränser och hörn', () => {
+test('enklare regionkort: gränser och regioner', () => {
   const deck = buildDeck(world);
   const ask = (id) => makeQuestion(world, deck.find((c) => c.id === id));
   const q = ask('grans:S-W');
@@ -296,19 +296,17 @@ test('enklare regionkort: gränser och hörn', () => {
   assert.deepEqual([...q.answer.accept].sort(), ['Colorado', 'New Mexico', 'Oklahoma', 'Texas']);
   assert.ok(isRight(q, 'Texas') && isRight(q, 'New Mexico') && !isRight(q, 'Arizona'));
   assert.equal(deck.filter((c) => c.kind === 'grans').length, 5); // Nordöstra och Västra USA möts inte
-  const nv = ask('horn:nordvast');
-  assert.ok(isRight(nv, 'Oregon') && !isRight(nv, 'Kalifornien') && !isRight(nv, 'Alaska'));
-  assert.ok(!nv.answer.only.includes('Alaska') && !nv.answer.only.includes('Hawaii'));
+  const west = ask('omrade:W');
+  assert.equal(west.ask, 'Var ligger Västra USA? Tryck på en delstat där.');
+  for (const l of geo.landskap) assert.equal(isRight(west, l.id), l.part === 'W', l.id);
+  assert.ok(!west.answer.only); // Alaska och Hawaii hör till Västra USA och går att trycka på
 });
 
-for (const c of COUNTRIES) {
-  test(`hörnen i ${c.name} finns på kartan och krockar inte`, () => {
-    const g = c.id === 'us' ? geo : buildGeo(JSON.parse(readFileSync(new URL(`../${c.data}`, import.meta.url))), c);
-    const all = c.corners.flatMap((x) => x.ids);
-    assert.equal(new Set(all).size, all.length);
-    for (const id of all) assert.ok(g.byId.get(id)?.kind === 'landskap' && !g.byId.get(id).inset, id);
-  });
-}
+test('frågorna om regioner använder bara regionerna, inga väderstreck', () => {
+  for (const c of buildDeck(world).filter((x) => x.topic === 'landsdelar')) {
+    assert.ok(!/nordvästra|sydvästra|sydöstra/i.test(makeQuestion(world, c).ask), c.id);
+  }
+});
 
 test('länderna har egna nycklar och flaggor', () => {
   assert.deepEqual(COUNTRIES.map((c) => c.id), ['se', 'us', 'it']);

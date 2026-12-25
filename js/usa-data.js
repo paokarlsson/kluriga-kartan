@@ -126,12 +126,6 @@ export const USA = {
   partNames: REGIONER,
   partOf: { NE: 'Nordöstra USA:s', MW: 'Mellanvästerns', S: 'Södra USA:s', W: 'Västra USA:s' },
   partFill: { NE: '#ffd23f', MW: '#7fe3bd', S: '#ff9a8c', W: '#c3adff' },
-  // Hörnen i Var ligger …? Allt som rimligen räknas dit är rätt svar.
-  corners: [
-    { id: 'nordvast', name: 'nordvästra USA', ids: ['Washington', 'Oregon', 'Idaho', 'Montana', 'Wyoming'], e: 'Nordväst är uppe till vänster på kartan. Där ligger till exempel Washington och Oregon.' },
-    { id: 'sydvast', name: 'sydvästra USA', ids: ['Arizona', 'New Mexico', 'Nevada', 'Utah', 'Kalifornien', 'Colorado', 'Texas', 'Oklahoma'], e: 'Sydväst är nere till vänster på kartan. Där ligger till exempel Arizona och New Mexico.' },
-    { id: 'sydost', name: 'sydöstra USA', ids: ['Florida', 'Georgia', 'South Carolina', 'North Carolina', 'Alabama', 'Mississippi', 'Tennessee', 'Virginia', 'Louisiana', 'Arkansas', 'Kentucky', 'West Virginia'], e: 'Sydost är nere till höger på kartan. Där ligger till exempel Florida och Georgia.' },
-  ],
   typeTitles: {
     vatten: { title: 'Sjöar och floder' },
     landsdelar: { title: 'Regioner' },
