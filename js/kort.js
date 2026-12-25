@@ -7,7 +7,7 @@
 // alternativen och deras ordning varierar.
 import { pick, shuffle } from './random.js';
 import { inRings, partCrop } from './klur-map.js';
-import { lakeTapCrop } from './klur-puzzles.js';
+import { lakeTapCrop, partPairs, borderQuestion, partQuestion } from './klur-puzzles.js';
 
 export const TOPICS = [
   { id: 'landskap', title: 'Landskap', color: 'var(--sun)' },
@@ -83,13 +83,16 @@ export const FACTS = [
 
 // Alla kort. item är saken kortet handlar om. Två kort om samma sak visas
 // inte tätt efter varandra, för då ger det ena bort svaret på det andra.
+// easy: ett enklare kort, som kommer före de andra nya korten i ämnet.
 export function buildDeck(world) {
   const deck = [];
-  const add = (topic, kind, item) => deck.push({ id: `${kind}:${item}`, topic, kind, item });
+  const add = (topic, kind, item, more) => deck.push({ id: `${kind}:${item}`, topic, kind, item, ...more });
   for (const id of world.landskap) {
     add('landskap', 'namn', id);
     add('landskap', 'peka', id);
   }
+  for (const p of world.c.parts) add('landsdelar', 'omrade', p, { easy: true });
+  for (const pair of partPairs(world)) add('landsdelar', 'grans', pair.join('-'), { easy: true });
   for (const id of world.landskap) add('landsdelar', 'del', id);
   for (const id of world.lakes) {
     add('sjoar', 'namn', id);
@@ -178,6 +181,8 @@ export function makeQuestion(world, card, rng = Math.random) {
       explain: f.e,
     };
   }
+  if (card.kind === 'omrade') return partQuestion(world, id);
+  if (card.kind === 'grans') return borderQuestion(world, id.split('-'));
   if (card.kind === 'del') {
     const part = geo.byId.get(id).part;
     const parts = c.parts.map((p) => {
@@ -293,11 +298,18 @@ export function nextCard(deck, cards, session, now, rng = Math.random) {
   const fresh = pool.filter((c) => !cards[c.id]);
   const spaced = fresh.filter((c) => !close.has(c.item));
   const busy = pool.filter((c) => cards[c.id] && cards[c.id].box < KNOWN_BOX).length;
-  if (busy < MAX_LEARNING && spaced.length) return pick(rng, spaced);
+  if (busy < MAX_LEARNING && spaced.length) return pickNew(rng, spaced);
   if (learning.length) return learning[0];
-  if (spaced.length) return pick(rng, spaced);
-  if (fresh.length) return pick(rng, fresh);
+  if (spaced.length) return pickNew(rng, spaced);
+  if (fresh.length) return pickNew(rng, fresh);
   return null;
+}
+
+// Ett nytt kort. Ämnet lottas som vanligt, men dess enklare kort kommer först.
+function pickNew(rng, list) {
+  const card = pick(rng, list);
+  const easy = list.filter((c) => c.easy && c.topic === card.topic);
+  return easy.length ? pick(rng, easy) : card;
 }
 
 const itemOf = (id) => id.slice(id.indexOf(':') + 1);

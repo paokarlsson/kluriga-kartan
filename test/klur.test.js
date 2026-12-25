@@ -423,6 +423,11 @@ test('landsdelar: det som frågan påstår stämmer med kartdatan', () => {
       assert.deepEqual([...a.accept].sort(), inPart(m[1]).sort(), where);
       for (const l of geo.landskap) assert.equal(isRight(p, l.id), NAMES[l.part] === m[1], `${where}: ${l.id}`);
       assert.deepEqual(Object.keys(p.reveal.map.classes).sort(), inPart(m[1]).sort(), where);
+    } else if ((m = p.ask.match(/^Peka ut ett landskap på gränsen mellan (.+) och (.+)\.$/))) {
+      const edge = geo.landskap.filter((l) => (NAMES[l.part] === m[1] && touches(l.id, m[2])) || (NAMES[l.part] === m[2] && touches(l.id, m[1]))).map((l) => l.id);
+      assert.ok(edge.length >= 2, where);
+      for (const l of geo.landskap) assert.equal(isRight(p, l.id), edge.includes(l.id), `${where}: ${l.id}`);
+      assert.deepEqual(Object.keys(p.reveal.map.classes).sort(), edge.sort(), where);
     } else if ((m = p.ask.match(/^I vilken landsdel (?:ligger|rinner) (.+)\?$/))) {
       const it = geo.byId.get(m[1]);
       if (it) assert.deepEqual(it.kind === 'landskap' ? [NAMES[it.part]] : waterParts(m[1]), [p.solution], where);

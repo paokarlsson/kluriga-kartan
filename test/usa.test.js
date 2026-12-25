@@ -288,6 +288,26 @@ test('pluggkorten om USA: alla kort ger en fråga med rätt svar bland alternati
   }
 });
 
+test('enklare regionkort: gränser och regioner', () => {
+  const deck = buildDeck(world);
+  const ask = (id) => makeQuestion(world, deck.find((c) => c.id === id));
+  const q = ask('grans:S-W');
+  assert.equal(q.ask, 'Peka ut en delstat på gränsen mellan Södra USA och Västra USA.');
+  assert.deepEqual([...q.answer.accept].sort(), ['Colorado', 'New Mexico', 'Oklahoma', 'Texas']);
+  assert.ok(isRight(q, 'Texas') && isRight(q, 'New Mexico') && !isRight(q, 'Arizona'));
+  assert.equal(deck.filter((c) => c.kind === 'grans').length, 5); // Nordöstra och Västra USA möts inte
+  const west = ask('omrade:W');
+  assert.equal(west.ask, 'Var ligger Västra USA? Tryck på en delstat där.');
+  for (const l of geo.landskap) assert.equal(isRight(west, l.id), l.part === 'W', l.id);
+  assert.ok(!west.answer.only); // Alaska och Hawaii hör till Västra USA och går att trycka på
+});
+
+test('frågorna om regioner använder bara regionerna, inga väderstreck', () => {
+  for (const c of buildDeck(world).filter((x) => x.topic === 'landsdelar')) {
+    assert.ok(!/nordvästra|sydvästra|sydöstra/i.test(makeQuestion(world, c).ask), c.id);
+  }
+});
+
 test('länderna har egna nycklar och flaggor', () => {
   assert.deepEqual(COUNTRIES.map((c) => c.id), ['se', 'us', 'it']);
   assert.equal(new Set(COUNTRIES.map((c) => c.store)).size, 3);

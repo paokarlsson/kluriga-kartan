@@ -1025,6 +1025,85 @@ const COMPASS = [
 // Landsdelarna är bara tre (USA:s regioner fyra), så de står alltid i samma ordning.
 const partChoice = (w, part) => ({ kind: 'choice', options: w.c.parts.map((p) => w.c.partNames[p]), correct: w.c.parts.indexOf(part) });
 
+// Landsdelarna som gränsar till varandra, som par i landets ordning.
+export function partPairs(w) {
+  const near = (p, q) => w.parts[p].some((id) => w.info.get(id).neighbors.some((x) => w.info.get(x).part === q));
+  return w.c.parts.flatMap((p, i) => w.c.parts.slice(i + 1).filter((q) => near(p, q)).map((q) => [p, q]));
+}
+
+const DRY = { rivers: false, lakes: false };
+const allIn = (ids, value) => Object.fromEntries(ids.map((id) => [id, value]));
+const partFills = (w) => Object.assign({}, ...w.c.parts.map((p) => allIn(w.parts[p], w.c.partFill[p])));
+
+// De enklare kartfrågorna, där flera svar är rätt. De används både i Landsdelar
+// och i Pluggkort. plain: kartan är vit i stället för färgad efter landsdel.
+// only: Alaska och Hawaii ligger i egna rutor och går inte att trycka på.
+function tapAny(w, accept, { plain, ...rest }) {
+  return {
+    show: null,
+    answer: {
+      kind: 'map',
+      pick: 'landskap',
+      target: accept[0],
+      accept,
+      only: w.landskap.filter((id) => !w.info.get(id).inset),
+      map: { ...DRY, plain, fills: plain ? {} : partFills(w) },
+    },
+    ...rest,
+  };
+}
+
+// Namnet mitt i landsdelen på kartan.
+function partName(w, p) {
+  const [x, y, cw, ch] = partCrop(w.geo, p);
+  return { text: w.c.partNames[p], at: [x + cw / 2, y + ch / 2] };
+}
+
+// Peka ut ett landskap på gränsen mellan två landsdelar. Båda sidorna är rätt.
+export function borderQuestion(w, [p, q], plain = false) {
+  const N = w.c.partNames;
+  const side = (from, to) => w.parts[from].filter((id) => w.info.get(id).neighbors.some((x) => w.info.get(x).part === to));
+  const a = side(p, q);
+  const b = side(q, p);
+  // Namnet står en bit från gränsen, bland landskapen som inte ligger vid den.
+  const name = (part, edge) => {
+    const inner = w.parts[part].filter((id) => !edge.includes(id) && !w.info.get(id).inset).map((id) => w.geo.byId.get(id).center);
+    if (!inner.length) return partName(w, part);
+    return { text: N[part], at: [0, 1].map((i) => inner.reduce((sum, c) => sum + c[i], 0) / inner.length) };
+  };
+  return tapAny(w, [...a, ...b], {
+    plain,
+    ask: `Peka ut ${W(w, 'landskap').a} på gränsen mellan ${N[p]} och ${N[q]}.`,
+    solution: `${N[p]} och ${N[q]}`,
+    explain: `${listing(a)} i ${N[p]} gränsar till ${listing(b)} i ${N[q]}.`,
+    // Bara de som ligger vid gränsen är färgade, var sida i sin landsdels färg.
+    reveal: {
+      map: {
+        ...DRY,
+        plain: true,
+        fills: { ...allIn(a, w.c.partFill[p]), ...allIn(b, w.c.partFill[q]) },
+        classes: allIn([...a, ...b], 'edge'),
+        labels: [name(p, a), name(q, b)],
+        fontSize: textSize(w.geo.view, 22),
+      },
+    },
+  });
+}
+
+// Var ligger Västra USA? Alla landskap i landsdelen är rätt, även Alaska och Hawaii.
+export function partQuestion(w, part) {
+  const name = w.c.partNames[part];
+  const q = tapAny(w, w.parts[part], {
+    plain: false,
+    ask: `Var ligger ${name}? Tryck på ${W(w, 'landskap').a} där.`,
+    solution: name,
+    explain: `Här ligger ${name}.`,
+    reveal: { map: { ...DRY, plain: true, classes: allIn(w.parts[part], 'right') } },
+  });
+  delete q.answer.only;
+  return q;
+}
+
 function landsdelar(w, rng, level) {
   const I = (id) => w.info.get(id);
   const N = w.c.partNames;
@@ -1043,14 +1122,10 @@ function landsdelar(w, rng, level) {
     const all = shuffle(rng, w.landskap.filter((x) => I(x).part !== p));
     return level >= 3 ? [...all.filter((x) => touches(x, p)), ...all.filter((x) => !touches(x, p))] : all;
   };
-  const partLabel = (p) => {
-    const [x, y, cw, ch] = partCrop(w.geo, p);
-    return { text: N[p], at: [x + cw / 2, y + ch / 2] };
-  };
   // Facit: landsdelen färgad på Sverigekartan, med namnet utsatt.
   const facit = (p, more = {}) => ({
     kind: 'map',
-    map: { ...flat, plain: true, fills: paint(w.parts[p], PART_FILL[p]), labels: [partLabel(p)], fontSize: showSize(w.geo.view, 20), ...more },
+    map: { ...flat, plain: true, fills: paint(w.parts[p], PART_FILL[p]), labels: [partName(w, p)], fontSize: showSize(w.geo.view, 20), ...more },
   });
 
   const coloured = () => ({
@@ -1075,8 +1150,10 @@ function landsdelar(w, rng, level) {
     },
     solution: N[part],
     explain: `Här ligger ${N[part]}.`,
-    reveal: { map: { ...flat, plain: true, classes: paint(mine, 'right'), labels: [partLabel(part)], fontSize: facitSize(w.geo.view) } },
+    reveal: { map: { ...flat, plain: true, classes: paint(mine, 'right'), labels: [partName(w, part)], fontSize: facitSize(w.geo.view) } },
   });
+
+  const anyBorder = () => borderQuestion(w, pick(rng, partPairs(w)), level >= 3);
 
   const whichPart = () => {
     const id = pick(rng, mine);
@@ -1224,9 +1301,9 @@ function landsdelar(w, rng, level) {
 
   const byLevel = [
     null,
-    [coloured, whichPart, inPart, tapPart],
-    [coloured, whichPart, markedPart, notInPart, tapPart, shape],
-    [markedPart, inPart, notInPart, tapPart, count, shape, extreme, waterPart],
+    [coloured, whichPart, inPart, tapPart, anyBorder],
+    [coloured, whichPart, markedPart, notInPart, tapPart, anyBorder, shape],
+    [markedPart, inPart, notInPart, tapPart, anyBorder, count, shape, extreme, waterPart],
     [markedPart, count, shape, extreme, border(false), border(true), waterPart, twoParts],
     [notInPart, shape, extreme, border(false), border(true), waterPart, twoParts],
   ][level];
