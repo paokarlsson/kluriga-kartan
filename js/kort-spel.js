@@ -114,6 +114,8 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
     const revealed = phase === 'reveal';
     let given = '';
     if (revealed && !run.right && q.answer.kind === 'choice') given = `<p class="kort-given">Du svarade: ${esc(q.answer.options[run.given])}</p>`;
+    // Där flera svar är rätt visas vilket man tryckte på, även när det blev rätt.
+    if (revealed && q.answer.accept) given = `<p class="kort-given">Du tryckte på ${esc(run.given)}.</p>`;
     app.innerHTML = `
       <section class="screen klur-play kort-play is-${phase}" data-kind="${card.kind}">
         <header class="topbar">

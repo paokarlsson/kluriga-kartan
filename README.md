@@ -119,13 +119,13 @@ trappan kluringarna ligger:
 ## Pluggkort
 
 Frågekort med spaced repetition, gjorda efter skolans papper om Sveriges
-landskap, landsdelar, sjöar och älvar (PULS SO åk 4). 136 kort i fem ämnen,
+landskap, landsdelar, sjöar och älvar (PULS SO åk 4). 141 kort i fem ämnen,
 som kryssas i på startskärmen:
 
 | Ämne | Kort |
 | --- | --- |
 | Landskap | Var ligger Jämtland? Tryck på kartan. Vilket landskap är markerat? (25 + 25) |
-| Landsdelar | I vilken landsdel ligger Gästrikland? (25) |
+| Landsdelar | Peka ut ett landskap på gränsen mellan Götaland och Svealand. Var ligger sydvästra Sverige? I vilken landsdel ligger Gästrikland? (2 + 3 + 25) |
 | Sjöar | Var ligger Siljan? Tryck på sjön. Vilken sjö är markerad? (9 + 9) |
 | Älvar | Var rinner Ljusnan? Tryck på älven. Vilken älv är markerad? (14 + 14) |
 | Fakta om Sverige | Landsdelarna, huvudstaden, 25 landskap och 290 kommuner (15) |
@@ -134,6 +134,11 @@ När man ska välja finns fyra alternativ (tre när svaret är en landsdel). Fel
 är troliga: grannlandskap och landskap som ligger nära, eller sjöar och älvar som
 ligger närmast i ordningen från norr till söder. Kartan för landskapen är hela
 Sverige med vita landskap, som på papperet.
+
+I Landsdelar (Regioner för USA) kommer de enklare korten först: gränserna mellan
+landsdelarna och hörnen, som nordvästra USA. Där är flera svar rätt. Gränserna
+räknas fram ur kartan, och hörnen står som `corners` i landsobjektet. Samma frågor
+finns på nivå 1–3 i sorten Landsdelar i Passa kartan och Hemlig omröstning.
 
 Svarar man fel visas rätt svar, och kortet kommer igen efter tre andra kort.
 Varje kort ligger i en låda (0–6):

@@ -48,7 +48,8 @@ test('det finns kort om allt på papprena', () => {
   for (const it of [...geo.lakes, ...geo.rivers]) {
     for (const k of ['namn', 'peka']) assert.ok(ids.has(`${k}:${it.id}`), `${k}:${it.id}`);
   }
-  assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + FACTS.length);
+  // Tre hörn och två gränser: Götaland–Svealand och Svealand–Norrland.
+  assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + 3 + 2 + FACTS.length);
   for (const t of TOPICS) assert.ok(deck.some((c) => c.topic === t.id), t.id);
 });
 
@@ -66,6 +67,11 @@ test('varje fråga har exakt ett rätt svar', () => {
         for (let i = 0; i < a.options.length; i++) if (i !== a.correct) assert.ok(!isRight(q, i), card.id);
       } else {
         assert.equal(a.kind, 'map', card.id);
+        if (a.accept) {
+          assert.ok(a.accept.length >= 2 && a.accept.every((x) => isRight(q, x)), card.id);
+          assert.ok(geo.landskap.some((l) => !isRight(q, l.id)), card.id);
+          continue;
+        }
         assert.equal(a.target, card.item);
         assert.ok(isRight(q, card.item));
         assert.ok(!isRight(q, 'Skåne') || card.item === 'Skåne');
@@ -126,6 +132,15 @@ test('landsdelarna stämmer med kartan och boken', () => {
 });
 
 // ---------- Schemat ----------
+
+test('de enklare korten kommer före de andra nya korten i ämnet', () => {
+  const easy = deck.filter((c) => c.easy).map((c) => c.id);
+  assert.deepEqual(easy.length, 5);
+  const shown = play({}, newSession(['landsdelar']), 60, () => true);
+  const order = [...new Set(shown)];
+  assert.deepEqual(order.slice(0, 5).sort(), easy.sort());
+  assert.ok(order.length > 5);
+});
 
 // Spelar n kort. answer(card) avgör om svaret blir rätt. Ger korten i ordning.
 function play(cards, session, n, answer, now = 0, rng = seeded(3)) {

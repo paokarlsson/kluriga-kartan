@@ -300,6 +300,12 @@ export const SVERIGE = {
   partNames: PART_NAMES,
   partOf: { G: 'Götalands', S: 'Svealands', N: 'Norrlands' },
   partFill: { G: '#ffd23f', S: '#7fe3bd', N: '#c3adff' },
+  // Hörnen i Var ligger …? Allt som rimligen räknas dit är rätt svar.
+  corners: [
+    { id: 'sydvast', name: 'sydvästra Sverige', ids: ['Skåne', 'Halland', 'Bohuslän', 'Västergötland', 'Dalsland'], e: 'Sydväst är nere till vänster på kartan. Där ligger till exempel Halland och Bohuslän.' },
+    { id: 'sydost', name: 'sydöstra Sverige', ids: ['Blekinge', 'Småland', 'Öland', 'Gotland', 'Östergötland'], e: 'Sydost är nere till höger på kartan. Där ligger till exempel Blekinge och Öland.' },
+    { id: 'norr', name: 'nordligaste Sverige', ids: ['Lappland', 'Norrbotten', 'Västerbotten'], e: 'Norr är uppåt på kartan. Längst upp ligger Lappland och Norrbotten.' },
+  ],
   // Titlar på sorterna och ämnena i Pluggkort som skiljer sig mellan länderna.
   typeTitles: {},
   topicTitles: {},

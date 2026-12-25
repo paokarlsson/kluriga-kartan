@@ -1025,6 +1025,11 @@ body[data-screen='klur-wrong'] {
   stroke-width: 3.5px;
 }
 
+/* Vid gränsen mellan två landsdelar: egen färg, men tjockare kant. */
+.kmap .ls.edge {
+  stroke-width: 3.5px;
+}
+
 .kmap .rv.right {
   stroke: #079a5f;
   stroke-width: 7px;
