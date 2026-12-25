@@ -1,5 +1,5 @@
 // Genererad av scripts/build.mjs, redigera inte för hand.
-self.PRECACHE_VERSION = '4b16381b1482';
+self.PRECACHE_VERSION = 'b2e9d0065c58';
 self.PRECACHE_FILES = [
   "css/style.css",
   "data/italien.json",

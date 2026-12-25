@@ -130,6 +130,11 @@ som kryssas i på startskärmen:
 | Älvar | Var rinner Ljusnan? Tryck på älven. Vilken älv är markerad? (14 + 14) |
 | Fakta om Sverige | Landsdelarna, huvudstaden, 25 landskap och 290 kommuner (15) |
 
+USA har samma ämnen med egna namn, men **Städer** i stället för fakta: Vilken stad
+ligger vid pricken? I vilken delstat ligger Denver? Tryck på delstaten. Det är de 40
+mest kända städerna (40 + 36), och de största kommer först. Hörs delstaten på namnet
+(Oklahoma City) finns bara kortet med pricken. Italien har fakta, som Sverige.
+
 När man ska välja finns fyra alternativ (tre när svaret är en landsdel). Felsvaren
 är troliga: grannlandskap och landskap som ligger nära, eller sjöar och älvar som
 ligger närmast i ordningen från norr till söder. Kartan för landskapen är hela

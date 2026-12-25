@@ -5,7 +5,7 @@ import { buildGeo, hitTest, insideCrop } from '../js/klur-map.js';
 import { buildWorld, isRight } from '../js/klur-puzzles.js';
 import { PART_NAMES } from '../js/klur-data.js';
 import {
-  TOPICS,
+  topicsFor,
   FACTS,
   buildDeck,
   makeQuestion,
@@ -50,7 +50,7 @@ test('det finns kort om allt på papprena', () => {
   }
   // Tre landsdelar och två gränser: Götaland–Svealand och Svealand–Norrland.
   assert.equal(deck.length, 25 * 3 + 9 * 2 + 14 * 2 + 3 + 2 + FACTS.length);
-  for (const t of TOPICS) assert.ok(deck.some((c) => c.topic === t.id), t.id);
+  for (const t of topicsFor(null)) assert.ok(deck.some((c) => c.topic === t.id), t.id);
 });
 
 test('varje fråga har exakt ett rätt svar', () => {
@@ -186,14 +186,14 @@ test('ett nytt kort kommer en gång till samma omgång, sedan i morgon', () => {
 
 test('aldrig fler än fem kort att lära sig åt gången, och syskonkort hålls isär', () => {
   const cards = {};
-  const s = newSession(TOPICS.map((t) => t.id));
+  const s = newSession(topicsFor(null).map((t) => t.id));
   const rng = seeded(9);
   const shown = play(cards, s, 200, () => rng() < 0.6, 0, rng);
   assert.equal(shown.length, 200);
   for (let i = 1; i < shown.length; i++) assert.notEqual(shown[i], shown[i - 1], 'samma kort två gånger i rad');
   // Räkna kort i inlärning efter varje steg.
   const replay = {};
-  const s2 = newSession(TOPICS.map((t) => t.id));
+  const s2 = newSession(topicsFor(null).map((t) => t.id));
   const rng2 = seeded(9);
   const r2 = seeded(3);
   for (let i = 0; i < 200; i++) {

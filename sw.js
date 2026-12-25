@@ -2,7 +2,7 @@
 //
 // VERSION skrivs av `npm run build` och ändras när något innehåll ändras. Då
 // skiljer sig sw.js från förra versionen, och webbläsaren installerar den nya.
-const VERSION = '4b16381b1482';
+const VERSION = 'b2e9d0065c58';
 importScripts(`precache.js?v=${VERSION}`);
 
 // Andra appar på samma domän har egna cacher. Bara våra egna gamla rensas.

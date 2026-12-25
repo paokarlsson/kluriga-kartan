@@ -1,5 +1,5 @@
 // Pluggkorten: frågekort om det som står på papprena om Sverige (landskapen,
-// landsdelarna, sjöarna, älvarna och lite fakta), och schemat som bestämmer
+// landsdelarna, sjöarna, älvarna och lite fakta) eller om ett annat land, och schemat som bestämmer
 // när ett kort kommer tillbaka. Inget här rör DOM, så allt går att testa i Node.
 //
 // Varje kort har ett fast id, till exempel "peka:Jämtland" eller "namn:Vänern".
@@ -15,10 +15,12 @@ export const TOPICS = [
   { id: 'sjoar', title: 'Sjöar', color: 'var(--mint)' },
   { id: 'alvar', title: 'Älvar', color: 'var(--lilac)' },
   { id: 'fakta', title: 'Fakta om Sverige', color: '#ffa94d' },
+  { id: 'stader', title: 'Städer', color: '#ffa94d' },
 ];
 
-// Ämnena med landets egna titlar (Delstater, Regioner, Floder, Fakta om USA).
-export const topicsFor = (c) => TOPICS.map((t) => ({ ...t, title: c?.topicTitles?.[t.id] ?? t.title }));
+// Landets ämnen, med dess egna titlar (Delstater, Regioner, Floder). Ett land
+// med cityCards har kort om städer i stället för fakta.
+export const topicsFor = (c) => TOPICS.filter((t) => t.id !== (c?.cityCards ? 'fakta' : 'stader')).map((t) => ({ ...t, title: c?.topicTitles?.[t.id] ?? t.title }));
 
 const partChoice = (c, part) => ({ kind: 'choice', options: c.parts.map((p) => c.partNames[p]), correct: c.parts.indexOf(part) });
 
@@ -102,9 +104,19 @@ export function buildDeck(world) {
     add('alvar', 'namn', id);
     add('alvar', 'peka', id);
   }
-  for (const f of world.c.facts ?? FACTS) add('fakta', 'fakta', f.id);
+  if (world.c.cityCards) {
+    for (const city of cardCities(world)) {
+      const easy = city.l === 1;
+      add('stader', 'prick', city.id, { easy });
+      // I vilken delstat ligger Oklahoma City? Det hörs på namnet.
+      if (!world.landskap.some((id) => city.id.includes(id))) add('stader', 'stad', city.id, { easy });
+    }
+  } else for (const f of world.c.facts ?? FACTS) add('fakta', 'fakta', f.id);
   return deck;
 }
+
+// Städerna med kort: de stora och de ganska kända, inte de minsta.
+const cardCities = (world) => world.cities.filter((x) => x.l <= 2);
 
 // ---------- Frågorna ----------
 
@@ -156,6 +168,48 @@ function nearWater(world, rng, id) {
   return shuffle(rng, pool.sort((a, b) => gap(a) - gap(b)).slice(0, 5)).slice(0, 3);
 }
 
+// Troliga felsvar för en stad: de närmaste i samma region, men inte så nära att
+// prickarna nästan täcker varandra.
+const TOO_CLOSE = 25;
+function nearCities(world, rng, city) {
+  const dist = (x) => Math.hypot(x.at[0] - city.at[0], x.at[1] - city.at[1]);
+  const pool = cardCities(world).filter((x) => x.part === city.part && dist(x) >= TOO_CLOSE);
+  return shuffle(rng, pool.sort((a, b) => dist(a) - dist(b)).slice(0, 5)).slice(0, 3).map((x) => x.id);
+}
+
+// Ett kort om en stad: vilken stad är pricken, eller i vilken delstat ligger den?
+function cityQuestion(world, card, rng) {
+  const c = world.c;
+  const city = world.cities.find((x) => x.id === card.item);
+  const [land] = city.in;
+  // Alaska och Hawaii ligger i egna rutor, och då visas hela kartan.
+  const crop = city.inset ? world.geo.view : partCrop(world.geo, city.part);
+  const fontSize = fontFor(crop, 300, 16);
+  const base = { ...FLAT, crop, plain: true };
+  // Namnet står ovanför pricken.
+  const facit = { ...base, classes: { [land]: 'right' }, pin: city.at, labels: [{ text: city.id, at: [city.at[0], city.at[1] - Math.max(crop[2], crop[3]) * 0.03 - fontSize * 0.8] }], fontSize };
+  const explain = `${city.id} ligger ${world.info.get(land).island ? 'på' : 'i'} ${land}.`;
+  if (card.kind === 'prick') {
+    return {
+      ask: `${c.words.city.which} ligger vid pricken?`,
+      show: { ...base, pin: city.at },
+      answer: choice(rng, city.id, nearCities(world, rng, city)),
+      solution: city.id,
+      explain,
+      shown: facit,
+    };
+  }
+  const word = c.words.landskap;
+  return {
+    ask: `I ${word.which.toLocaleLowerCase('sv')} ligger ${city.id}? Tryck på ${word.the}.`,
+    show: null,
+    answer: { kind: 'map', pick: 'landskap', target: land, map: base },
+    solution: land,
+    explain,
+    reveal: { map: facit },
+  };
+}
+
 // Frågan på ett kort, i samma form som kluringarna, så att den ritas och
 // rättas på samma sätt:
 //   ask       frågan
@@ -181,6 +235,7 @@ export function makeQuestion(world, card, rng = Math.random) {
       explain: f.e,
     };
   }
+  if (card.topic === 'stader') return cityQuestion(world, card, rng);
   if (card.kind === 'omrade') return partQuestion(world, id);
   if (card.kind === 'grans') return borderQuestion(world, id.split('-'));
   if (card.kind === 'del') {

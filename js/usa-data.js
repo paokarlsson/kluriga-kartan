@@ -1,5 +1,5 @@
 // Det handskrivna innehållet i USA-versionen av Kluriga kartan: orden,
-// regionerna, gåtor, ordmatte, gömda namn och faktakort. Kartan, floderna,
+// regionerna, gåtor, ordmatte och gömda namn. Kartan, floderna,
 // sjöarna och städerna ligger i data/usa.json (byggd med scripts/usa-karta.mjs).
 // Spelet är på svenska även här, men handlar om USA.
 import { GATOR_ALLA, MONSTER } from './klur-data.js';
@@ -95,27 +95,6 @@ export const GOMDA_USA = [
 
 const STORA_SJOARNA = ['Övre sjön', 'Michigansjön', 'Huronsjön', 'Eriesjön', 'Ontariosjön'];
 
-// Faktakorten i Pluggkort. part: svaret är en region.
-export const FAKTA_USA = [
-  { id: 'delstater', q: 'Hur många delstater har USA?', a: '50', w: ['13', '48', '52'], e: 'USA har 50 delstater.' },
-  { id: 'huvudstad', q: 'Vad heter USA:s huvudstad?', a: 'Washington, D.C.', w: ['New York City', 'Los Angeles', 'Chicago'], e: 'Huvudstaden heter Washington, D.C. Den ligger inte i någon delstat, utan i ett eget distrikt.' },
-  { id: 'regioner', q: 'I hur många regioner brukar man dela in USA?', a: '4', w: ['2', '3', '6'], e: 'Fyra regioner: Nordöstra USA, Mellanvästern, Södra USA och Västra USA.' },
-  { id: 'nordost', q: 'Vilken region ligger längst i nordost?', part: 'NE', e: 'Nordöstra USA, med bland annat New York och Boston.' },
-  { id: 'chicago', q: 'I vilken region ligger Chicago?', part: 'MW', e: 'Chicago ligger i Illinois, i Mellanvästern.' },
-  { id: 'storst', q: 'Vilken är USA:s största delstat?', a: 'Alaska', w: ['Texas', 'Kalifornien', 'Montana'], e: 'Alaska är störst, mer än dubbelt så stor som Texas.' },
-  { id: 'minst', q: 'Vilken är USA:s minsta delstat?', a: 'Rhode Island', w: ['Delaware', 'Connecticut', 'Hawaii'], e: 'Rhode Island är den minsta delstaten.' },
-  { id: 'flest', q: 'I vilken delstat bor flest människor?', a: 'Kalifornien', w: ['Texas', 'Florida', 'New York'], e: 'Flest människor bor i Kalifornien.' },
-  { id: 'langst', q: 'Vilken är USA:s längsta flod?', a: 'Missourifloden', w: ['Mississippifloden', 'Coloradofloden', 'Rio Grande'], e: 'Missourifloden är lite längre än Mississippifloden, som den rinner ut i.' },
-  { id: 'stora-sjoarna', q: 'Hur många är de Stora sjöarna?', a: '5', w: ['3', '4', '7'], e: 'Övre sjön, Michigansjön, Huronsjön, Eriesjön och Ontariosjön.' },
-  { id: 'storsta-sjon', q: 'Vilken är störst av de Stora sjöarna?', a: 'Övre sjön', w: ['Michigansjön', 'Eriesjön', 'Ontariosjön'], e: 'Övre sjön är störst, och en av världens största sjöar.' },
-  { id: 'grannar', q: 'Vilka länder gränsar till USA på land?', a: 'Kanada och Mexiko', w: ['Kanada och Kuba', 'Mexiko och Brasilien', 'Kanada och Ryssland'], e: 'Kanada i norr och Mexiko i söder.' },
-  { id: 'alaska', q: 'Vilket land har Alaska landgräns mot?', a: 'Kanada', w: ['Ryssland', 'Mexiko', 'Grönland'], e: 'Alaska gränsar till Kanada. Ryssland ligger på andra sidan Berings sund.' },
-  { id: 'hawaii', q: 'Var ligger Hawaii?', a: 'Mitt i Stilla havet', w: ['I Mexikanska golfen', 'I Atlanten', 'Vid Kanadas kust'], e: 'Hawaii är en grupp öar mitt i Stilla havet.' },
-  { id: 'hav', q: 'Vilket hav ligger vid USA:s västkust?', a: 'Stilla havet', w: ['Atlanten', 'Indiska oceanen', 'Mexikanska golfen'], e: 'Stilla havet ligger i väster och Atlanten i öster.' },
-  { id: 'stjarnor', q: 'Hur många stjärnor har USA:s flagga?', a: '50', w: ['13', '48', '52'], e: 'En stjärna för varje delstat.' },
-  { id: 'ranter', q: 'Hur många ränder har USA:s flagga?', a: '13', w: ['10', '12', '50'], e: 'Tretton ränder, en för var och en av de första delstaterna.' },
-];
-
 export const USA = {
   id: 'us',
   name: 'USA',
@@ -131,10 +110,10 @@ export const USA = {
     landsdelar: { title: 'Regioner' },
     orter: { title: 'Städer' },
   },
-  topicTitles: { landskap: 'Delstater', landsdelar: 'Regioner', alvar: 'Floder', fakta: 'Fakta om USA' },
+  topicTitles: { landskap: 'Delstater', landsdelar: 'Regioner', alvar: 'Floder' },
   hub: {
     tagline: 'En mobil, ett helt sällskap och 50 delstater som har fått fnatt.',
-    kort: 'Delstater, regioner, sjöar och floder. Kort du missar kommer snart igen.',
+    kort: 'Delstater, regioner, sjöar, floder och städer. Kort du missar kommer snart igen.',
     simplified: 'Delstaternas gränser, floderna och sjöarna är förenklade. Alaska är förminskad, och den och Hawaii ligger i egna rutor.',
   },
   gator: GATOR_USA,
@@ -142,7 +121,7 @@ export const USA = {
   gomda: GOMDA_USA,
   monster: MONSTER,
   inland: INLAND_USA,
-  facts: FAKTA_USA,
+  cityCards: true, // kort om städer i Pluggkort, i stället för fakta
   // Städerna ligger i kartdatan, eftersom deras plats räknas fram i samma projektion.
   cities: null,
   decoys: 'AEILNORST',

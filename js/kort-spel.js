@@ -5,7 +5,7 @@ import { HURRA, AJDA } from './klur-data.js';
 import { mapSvg } from './klur-map.js';
 import { isRight } from './klur-puzzles.js';
 import { answerHtml, verdictHtml, closeMapHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
-import { TOPICS, topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
+import { topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
 import { esc } from './html.js';
 import { pick } from './random.js';
 import { vibrate } from './audio.js';
@@ -16,13 +16,16 @@ const STORE = 'kluriga-kartan:kort';
 const ROUND = 20; // kort mellan pauserna
 const GUARD_MS = 450; // spärr så att ett dubbeltryck inte hoppar över facit
 
-function load(store) {
+// all: landets ämnen. USA hade fakta där städerna är nu, så den som hade valt
+// fakta får städerna i stället.
+function load(store, all) {
   try {
     const s = JSON.parse(localStorage.getItem(store)) ?? {};
-    const topics = (s.topics ?? []).filter((t) => TOPICS.some((x) => x.id === t));
-    return { cards: s.cards ?? {}, topics: topics.length ? topics : TOPICS.map((t) => t.id) };
+    const has = (id) => all.some((x) => x.id === id);
+    const topics = (s.topics ?? []).map((t) => (t === 'fakta' && !has(t) ? 'stader' : t)).filter(has);
+    return { cards: s.cards ?? {}, topics: topics.length ? topics : all.map((t) => t.id) };
   } catch {
-    return { cards: {}, topics: TOPICS.map((t) => t.id) };
+    return { cards: {}, topics: all.map((t) => t.id) };
   }
 }
 
@@ -41,8 +44,8 @@ const shapeOf = (crop) => (crop[3] / crop[2] > 1.7 ? 'tallmap' : crop[3] / crop[
 export function createKort({ app, country, getGeo, getWorld, audio, flash, startConfetti, setScreen, toHub }) {
   const rng = Math.random;
   const store = STORE + (country?.store ?? '');
-  const save = load(store);
   const titled = topicsFor(country);
+  const save = load(store, titled);
   let deck = null;
   let view = 'start'; // 'start' | 'play' | 'paus' | 'klart'
   let session = null;
@@ -149,7 +152,7 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
     const on = topics();
     let known = 0;
     let total = 0;
-    for (const t of TOPICS) {
+    for (const t of titled) {
       if (!on.has(t.id)) continue;
       const s = topicStats(getDeck(), save.cards, t.id, now);
       known += s.known;
@@ -270,7 +273,7 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
         if (on.size === 1) return; // minst ett ämne
         on.delete(id);
       } else on.add(id);
-      save.topics = TOPICS.map((x) => x.id).filter((x) => on.has(x));
+      save.topics = titled.map((x) => x.id).filter((x) => on.has(x));
       persist();
       vibrate(8);
       render();
@@ -335,7 +338,7 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
       let due = 0;
       let known = 0;
       let total = 0;
-      for (const t of TOPICS) {
+      for (const t of titled) {
         const s = topicStats(getDeck(), save.cards, t.id, now);
         due += s.due;
         known += s.known;
