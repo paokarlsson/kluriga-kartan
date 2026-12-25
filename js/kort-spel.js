@@ -4,7 +4,7 @@
 import { HURRA, AJDA } from './klur-data.js';
 import { mapSvg } from './klur-map.js';
 import { isRight } from './klur-puzzles.js';
-import { answerHtml, verdictHtml, newInput, paintInput, answerClick } from './klur-view.js';
+import { answerHtml, verdictHtml, facitMapHtml, startZoom, newInput, paintInput, answerClick } from './klur-view.js';
 import { TOPICS, topicsFor, buildDeck, makeQuestion, grade, nextCard, extraCard, newSession, present, topicStats, nextDue, whenText, KNOWN_BOX } from './kort.js';
 import { esc } from './html.js';
 import { pick } from './random.js';
@@ -100,7 +100,8 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
     setScreen('klur-hub', 'meny');
   }
 
-  function stageMap(q, revealed) {
+  function stageMap(card, q, revealed) {
+    if (revealed && q.shown && card.kind === 'namn') return facitMapHtml(getGeo(), q.shown, card.item, { cls: 'kort-show' });
     const map = (revealed && q.shown) || q.show;
     if (!map) return '';
     const crop = map.crop ?? getGeo().view;
@@ -123,7 +124,7 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
         <div class="klur-stage">
           <span class="cat-chip klur-chip" style="--cat:${t.color}">${esc(t.title)}</span>
           <p class="klur-ask${q.ask.length > 70 ? ' long' : ''}">${esc(q.ask)}</p>
-          ${stageMap(q, revealed)}
+          ${stageMap(card, q, revealed)}
         </div>
         <div class="klur-answer">${
           revealed
@@ -135,7 +136,8 @@ export function createKort({ app, country, getGeo, getWorld, audio, flash, start
         }</div>
       </section>`;
     setScreen(revealed ? (run.right ? 'klur-right' : 'klur-wrong') : 'klur-play', null);
-    if (!revealed) paintInput(geo, app, q, run.input);
+    if (revealed) startZoom(app, q);
+    else paintInput(geo, app, q, run.input);
   }
 
   function summaryHtml() {

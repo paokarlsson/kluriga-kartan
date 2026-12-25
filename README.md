@@ -135,6 +135,11 @@ När man ska välja finns fyra alternativ (tre när svaret är en landsdel). Fel
 ligger närmast i ordningen från norr till söder. Kartan för landskapen är hela
 Sverige med vita landskap, som på papperet.
 
+Är det rätta svaret litet på kartan (Massachusetts, Gästrikland, Siljan) visar
+facit först hela kartan och zoomar sedan in, med namnet ovanför så att det inte
+täcker. Det gäller också kartfrågorna i Passa kartan. I Hemlig omröstning zoomas
+kartan bara när allas svar får plats i bild.
+
 Svarar man fel visas rätt svar, och kortet kommer igen efter tre andra kort.
 Varje kort ligger i en låda (0–6):
 
